@@ -2,6 +2,11 @@
 <sup>_Ce document est disponible en [français](./README.fr.md)_</sup>
 
 ![VIVAT CUCUMIS](./assets/vivat-cucumis-stonecore.png)
+<h6 align='center'>V I V A T ❤️ C U C U M I S ™</h6>
+<p align='center'><small><a href='https://rubberduckvba.ca'>rubberduckvba.ca</a></small></p>
+<hr/>
+
+## Overview
 
 RDCore.UnitTesting is the unit testing extension of the [RDCore](https://github.com/rubberduck-vba/RDCore) platform, for RD-VBA code. It is being built to provide:
 
@@ -12,29 +17,52 @@ RDCore.UnitTesting is the unit testing extension of the [RDCore](https://github.
 | **Data rows** | `@TestCase` annotations run one test method once per row of arguments, each row with its own result. |
 | **`rdc test`** | Runs a workspace's tests from the command line, prints each outcome, and exits with a code that a build can check. |
 
-The extension runs inside the RDCore platform, beside its language server. It builds against the [RDCore.SDK](https://github.com/rubberduck-vba/RDCore.SDK) package from NuGet. The documentation is on the [RDCore.UnitTesting site](https://rubberduck-vba.github.io/RDCore.UnitTesting/).
-
-## Project status
-
-RDCore.UnitTesting is in **pre-alpha** development. Its test protocol, the RDCore.UnitTesting.Protocol package, is published to [NuGet](https://www.nuget.org/packages/RDCore.UnitTesting.Protocol) as a prerelease from each release tag. The extension starts with the RDCore platform and declares the test annotations, which the platform completes and describes. It finds a module's tests and reports the ones that cannot run, under `RDT` codes. It does not run tests. `PublishExtension.ps1` publishes it into a platform's `Extensions` folder.
+The extension runs inside the RDCore platform, beside its language server. It starts with the platform and declares the test annotations, which the platform completes and describes. It finds a module's tests and reports the ones that cannot run, under `RDT` codes. It does not run tests.
 
 [![NuGet](https://img.shields.io/nuget/vpre/RDCore.UnitTesting.Protocol)](https://www.nuget.org/packages/RDCore.UnitTesting.Protocol)
 [![Build and Test](https://github.com/rubberduck-vba/RDCore.UnitTesting/actions/workflows/build.yml/badge.svg)](https://github.com/rubberduck-vba/RDCore.UnitTesting/actions/workflows/build.yml)
 
-## Licence
+## Installation
 
-RDCore.UnitTesting is licensed under the **MIT** licence: see [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
+RDCore.UnitTesting is in **pre-alpha** development. The extension is published from source into a platform: `PublishExtension.ps1` builds it and publishes it into the platform's `Extensions` folder, where the language server loads it when `RDCore.UnitTesting` is in its allowed list.
 
-## Contributions
+```
+./PublishExtension.ps1 -PlatformRoot <platform folder>
+```
 
-- Individuals: open, under the [RDCore CLA](https://github.com/rubberduck-vba/RDCore/blob/main/CLA.md). One signature covers every RDCore repository.
-- Corporate: planned.
+Its test protocol, the RDCore.UnitTesting.Protocol package, is published to NuGet as a prerelease from each release tag, for a client that shows tests:
+
+```
+dotnet add package RDCore.UnitTesting.Protocol --prerelease
+```
+
+## Building from source
+
+From the repository root, with the .NET 11 SDK:
+
+```
+dotnet build RDCore.UnitTesting.slnx
+dotnet test RDCore.UnitTesting.slnx
+```
+
+The extension builds against the [RDCore.SDK](https://github.com/rubberduck-vba/RDCore.SDK) package from NuGet.
+
+## Documentation
+
+- [Overview](https://rubberduck-vba.github.io/RDCore.UnitTesting/)
+- [Diagnostics](https://rubberduck-vba.github.io/RDCore.UnitTesting/diagnostics/)
+- [API](https://rubberduck-vba.github.io/RDCore.UnitTesting/api/)
 
 ## See also
 
 - [The RDCore.UnitTesting documentation](https://rubberduck-vba.github.io/RDCore.UnitTesting/)
 - [RDCore](https://github.com/rubberduck-vba/RDCore): the platform, its runtime and its language server
 - [RDCore.SDK](https://github.com/rubberduck-vba/RDCore.SDK): the language model and platform plumbing that every RDCore component and extension builds on
+- [Code of Conduct](https://github.com/rubberduck-vba/RDCore/blob/main/CODE_OF_CONDUCT.md)
+- [Contributing](https://github.com/rubberduck-vba/RDCore/blob/main/CONTRIBUTING.md): open to individuals under the [RDCore CLA](https://github.com/rubberduck-vba/RDCore/blob/main/CLA.md), one signature for every RDCore repository; corporate contributions are planned
+
+> [!IMPORTANT]
+> **License:** RDCore.UnitTesting is licensed under the **MIT** license ([LICENSE](LICENSE)). [NOTICE.md](NOTICE.md) is the library's notice.
 
 <hr/>
 <p align='center'><img alt='Logo™ 9562-7303 Québec inc.' src='./assets/vector-ducky.svg' style='width:200px; align:center;' /></p>
