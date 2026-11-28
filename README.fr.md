@@ -21,6 +21,7 @@ L'extension s'exécute dans la plateforme RDCore, à côté de son serveur de la
 
 [![NuGet](https://img.shields.io/nuget/vpre/RDCore.UnitTesting.Protocol)](https://www.nuget.org/packages/RDCore.UnitTesting.Protocol)
 [![Build and Test](https://github.com/rubberduck-vba/RDCore.UnitTesting/actions/workflows/build.yml/badge.svg)](https://github.com/rubberduck-vba/RDCore.UnitTesting/actions/workflows/build.yml)
+[![Coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/rubberduck-vba/RDCore.UnitTesting/badges/coverage.json)](https://github.com/rubberduck-vba/RDCore.UnitTesting/actions/workflows/build.yml)
 
 ## Installation
 
