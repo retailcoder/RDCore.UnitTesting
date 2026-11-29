@@ -45,6 +45,17 @@ public sealed class TestRunCommandTests
     }
 
     [TestMethod]
+    public async Task AnErrorRaisedInAModuleTheTestCalled_IsLocatedInThatModule()
+    {
+        var sessions = new ScriptedSessions().Answer("Divides", Error(11, line: 9, module: "Calculator"));
+        using var output = new StringWriter();
+
+        await new TestRunCommand(sessions).RunAsync(new TestArguments("c:/tests", null), [Project("Divides")], output, CancellationToken.None);
+
+        StringAssert.Contains(output.ToString().Split(Environment.NewLine)[0], "MathTests.Divides [Calculator:10]");
+    }
+
+    [TestMethod]
     public async Task TheJUnitFile_IsWrittenWhereTheArgumentsSay()
     {
         var folder = Path.Combine(Path.GetTempPath(), $"rdtest-{Guid.NewGuid():N}");

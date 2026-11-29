@@ -132,7 +132,7 @@ internal sealed class TestRunner(ITestRunSessions sessions)
         {
             return result with
             {
-                Outcome = TestOutcome.Failed, Failure = FailureKind.Assert, Line = failed.Line,
+                Outcome = TestOutcome.Failed, Failure = FailureKind.Assert, Line = failed.Line, LineModule = failed.ModuleName,
                 Message = string.IsNullOrEmpty(failed.Message) ? UnitTestingResources.Run_AssertFailed : failed.Message,
             };
         }
@@ -167,7 +167,7 @@ internal sealed class TestRunner(ITestRunSessions sessions)
         return execution.Reports.FirstOrDefault(report => report.Kind == TestReportKinds.Inconclusive) is { } inconclusive
             ? result with
             {
-                Outcome = TestOutcome.Inconclusive, Line = inconclusive.Line,
+                Outcome = TestOutcome.Inconclusive, Line = inconclusive.Line, LineModule = inconclusive.ModuleName,
                 Message = string.IsNullOrEmpty(inconclusive.Message) ? UnitTestingResources.Run_Inconclusive : inconclusive.Message,
             }
             : result with { Outcome = TestOutcome.Passed };
@@ -176,7 +176,8 @@ internal sealed class TestRunner(ITestRunSessions sessions)
     private static TestRunResult ErrorOf(TestRunResult result, ExecuteResult run, string message)
         => result with
         {
-            Outcome = TestOutcome.Failed, Failure = FailureKind.Error, ErrorNumber = run.ErrorNumber, Line = run.ErrorLine, Message = message,
+            Outcome = TestOutcome.Failed, Failure = FailureKind.Error, ErrorNumber = run.ErrorNumber, Line = run.ErrorLine, LineModule = run.ErrorModule,
+            Message = message,
         };
 
     private static TestRunResult ResultOf(ModulePlan module, TestPlan test, TestRow run, TestOutcome outcome)
@@ -193,7 +194,7 @@ internal sealed class TestRunner(ITestRunSessions sessions)
         public TestRunResult For(TestRunResult result)
             => result with
             {
-                Outcome = TestOutcome.Failed, Failure = FailureKind.Error, ErrorNumber = Run.ErrorNumber, Line = Run.ErrorLine,
+                Outcome = TestOutcome.Failed, Failure = FailureKind.Error, ErrorNumber = Run.ErrorNumber, Line = Run.ErrorLine, LineModule = Run.ErrorModule,
                 Message = Run.Outcome is ExecutionOutcome.RuntimeError
                     ? string.Format(UnitTestingResources.Culture, UnitTestingResources.Run_ProcedureFailed, Procedure, Run.ErrorNumber, Run.ErrorMessage)
                     : string.Format(UnitTestingResources.Culture, UnitTestingResources.Run_ProcedureDidNotRun, Procedure, Run.Outcome, Run.ErrorMessage),

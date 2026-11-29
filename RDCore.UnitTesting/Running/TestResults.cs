@@ -21,7 +21,7 @@ internal enum FailureKind
 }
 
 // one run of a test: a row of a test that has rows. ErrorNumber is the error that failed it, 0 for a failed Assert; Line is where it failed, zero-based,
-// -1 when nothing located it.
+// in the source of LineModule, which is the module the error was raised in or the Assert called from, not always the test's; -1 when nothing located it.
 internal sealed record class TestRunResult(string Module, string Test, int? Row, string DisplayName, string? Category, TestOutcome Outcome)
 {
     public FailureKind Failure { get; init; }
@@ -31,6 +31,8 @@ internal sealed record class TestRunResult(string Module, string Test, int? Row,
     public int ErrorNumber { get; init; }
 
     public int Line { get; init; } = -1;
+
+    public string LineModule { get; init; } = string.Empty;
 
     public long DurationMilliseconds { get; init; }
 

@@ -61,14 +61,14 @@ public sealed class TestRunnerTests
     [TestMethod]
     public async Task AnErrorInATest_EndsOnlyThatTest_AndTheNextTestRunsInTheSameSessionAfterTheCleanup()
     {
-        var sessions = new ScriptedSessions().Answer("First", Error(5, line: 12));
+        var sessions = new ScriptedSessions().Answer("First", Error(5, line: 12, module: "Calculator"));
 
         var results = await RunAsync(sessions, Module("First", "Second"));
 
         Assert.AreEqual(TestOutcome.Failed, results[0].Outcome);
         Assert.AreEqual(FailureKind.Error, results[0].Failure);
         Assert.AreEqual(5, results[0].ErrorNumber);
-        Assert.AreEqual(12, results[0].Line);
+        Assert.AreEqual(("Calculator", 12), (results[0].LineModule, results[0].Line), "where the error was raised, in a module the test called");
         Assert.AreEqual(TestOutcome.Passed, results[1].Outcome);
         CollectionAssert.AreEqual(new[]
         {

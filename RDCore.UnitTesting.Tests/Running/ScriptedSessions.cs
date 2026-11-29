@@ -33,10 +33,11 @@ internal sealed class ScriptedSessions : ITestRunSessions
 
     public static TestExecution Completed(params TestReport[] reports) => new(new ExecuteResult { Outcome = ExecutionOutcome.Completed }, reports, false);
 
-    public static TestExecution Error(int number, int line = 3, params TestReport[] reports)
+    // an error raised at a line of module, the test module unless given: one raised in a procedure the test calls is located in that procedure's module.
+    public static TestExecution Error(int number, int line = 3, string module = "MathTests", params TestReport[] reports)
         => new(new ExecuteResult
         {
-            Outcome = ExecutionOutcome.RuntimeError, ErrorNumber = number, ErrorMessage = $"error {number}", ErrorLine = line,
+            Outcome = ExecutionOutcome.RuntimeError, ErrorNumber = number, ErrorMessage = $"error {number}", ErrorLine = line, ErrorModule = module,
         }, reports, false);
 
     // an End statement: the program ends and the session's module-level state goes.

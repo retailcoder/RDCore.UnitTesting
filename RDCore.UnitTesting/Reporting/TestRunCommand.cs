@@ -46,7 +46,7 @@ internal sealed class TestRunCommand(ITestRunSessions sessions)
         var line = $"{test.Outcome,-12} {test.Module}.{test.DisplayName}";
         if (test.Line >= 0)
         {
-            line += string.Create(CultureInfo.InvariantCulture, $" [{test.Module}:{test.Line + 1}]");
+            line += string.Create(CultureInfo.InvariantCulture, $" [{test.LineModule}:{test.Line + 1}]");
         }
 
         return test.Message is { Length: > 0 } message ? $"{line} {message}" : line;
