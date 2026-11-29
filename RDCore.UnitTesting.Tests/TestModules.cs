@@ -40,15 +40,26 @@ internal sealed class TestModules
         return this;
     }
 
-    // a procedure on the next lines: its header, a line for each statement, its End line.
+    // the access keyword the next procedure is declared with, Public unless given; Implicit is a header with none.
+    public TestModules Declared(AccessModifier access)
+    {
+        _access = access;
+        return this;
+    }
+
+    private AccessModifier _access = AccessModifier.Public;
+
+    // a procedure on the next lines: its header, from column 0 with its access keyword, a line for each statement, its End line.
     public TestModules Procedure(string name, MemberKind kind = MemberKind.Procedure, ParameterDeclarationNode[]? parameters = null,
         params Func<SourceLocation, SyntaxNode>[] statements)
     {
         var first = _line;
         var body = statements.Select((statement, index) => statement(Lines(first + 1 + index, first + 1 + index))).ToArray();
         _line += statements.Length + 2;
-        _members.Add(new MemberDeclarationNode(Id(), Lines(first, _line - 1), [.. parameters ?? [], .. body], name, kind, AccessModifier.Public,
-            NameRange: new SourceRange(first, 11, first, 11 + name.Length)));
+        var at = (_access is AccessModifier.Implicit ? 0 : _access.ToString().Length + 1) + "Sub ".Length;
+        _members.Add(new MemberDeclarationNode(Id(), Lines(first, _line - 1), [.. parameters ?? [], .. body], name, kind, _access,
+            NameRange: new SourceRange(first, at, first, at + name.Length)));
+        _access = AccessModifier.Public;
         return this;
     }
 

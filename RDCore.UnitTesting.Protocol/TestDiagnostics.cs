@@ -61,4 +61,10 @@ public static class TestDiagnostics
     /// test's run can see it.
     /// </summary>
     public static RDCoreDiagnosticCode ExpectedErrorHandled { get; } = new(Prefix, 8);
+
+    /// <summary>
+    /// <c>RDT00009</c>: a <c>Private</c> or <c>Friend</c> procedure annotated as a test, or as a module's setup or cleanup. A test run calls it from
+    /// outside its module, so only a <c>Public</c> one runs.
+    /// </summary>
+    public static RDCoreDiagnosticCode TestIsNotPublic { get; } = new(Prefix, 9);
 }

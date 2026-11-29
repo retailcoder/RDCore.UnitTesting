@@ -18,6 +18,12 @@
   <data name="TestIsNotASub_Message" xml:space="preserve">
     <value>'{0}' n'est pas un Sub : '@{1}' n'exécute qu'un Sub.</value>
   </data>
+  <data name="TestIsNotPublic_Message" xml:space="preserve">
+    <value>'{0}' est {1} : l'exécution des tests n'exécute une procédure '@{2}' que si elle est Public.</value>
+  </data>
+  <data name="TestIsNotPublic_Fix" xml:space="preserve">
+    <value>Rendre '{0}' Public</value>
+  </data>
   <data name="TestParametersWithoutRows_Message" xml:space="preserve">
     <value>Le test '{0}' prend des paramètres et n'a aucune rangée '@TestCase : il n'a pas d'arguments avec lesquels s'exécuter.</value>
   </data>
