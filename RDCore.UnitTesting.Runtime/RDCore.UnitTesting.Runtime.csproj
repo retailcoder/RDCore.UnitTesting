@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyTitle>RDCore.UnitTesting.Runtime</AssemblyTitle>
+    <Description>RDTest's Assert module, as the RDCore environment host runs it in a test's session.</Description>
+  </PropertyGroup>
+
+  <!-- the environment host loads this assembly, and only it, in a load context of the extension's own, which resolves RDCore.SDK to the host's copy: it
+       references nothing but the SDK, so nothing of the extension's server is loaded into the host. -->
+  <ItemGroup>
+    <PackageReference Include="RDCore.SDK" Version="$(RDCoreSdkVersion)" />
+    <InternalsVisibleTo Include="RDCore.UnitTesting.Tests" />
+  </ItemGroup>
+
+</Project>

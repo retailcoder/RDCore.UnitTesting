@@ -9,5 +9,6 @@
   </Folder>
   <Project Path="RDCore.UnitTesting/RDCore.UnitTesting.csproj" />
   <Project Path="RDCore.UnitTesting.Protocol/RDCore.UnitTesting.Protocol.csproj" />
+  <Project Path="RDCore.UnitTesting.Runtime/RDCore.UnitTesting.Runtime.csproj" />
   <Project Path="RDCore.UnitTesting.Tests/RDCore.UnitTesting.Tests.csproj" />
 </Solution>

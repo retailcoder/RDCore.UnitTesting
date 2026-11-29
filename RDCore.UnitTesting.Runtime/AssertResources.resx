@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Assert_Failed" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Assert_FailedWithMessage" xml:space="preserve">
+    <value>{0} ({1}: {2})</value>
+  </data>
+  <data name="Detail_ConditionFalse" xml:space="preserve">
+    <value>the condition is False</value>
+  </data>
+  <data name="Detail_ConditionTrue" xml:space="preserve">
+    <value>the condition is True</value>
+  </data>
+  <data name="Detail_NotNothing" xml:space="preserve">
+    <value>{0} is not Nothing</value>
+  </data>
+  <data name="Detail_IsNothing" xml:space="preserve">
+    <value>the value is Nothing</value>
+  </data>
+  <data name="Detail_NotAnObject" xml:space="preserve">
+    <value>{0} is not an object</value>
+  </data>
+  <data name="Detail_NotEqual" xml:space="preserve">
+    <value>expected {0}, actual {1}</value>
+  </data>
+  <data name="Detail_Equal" xml:space="preserve">
+    <value>both are {0}</value>
+  </data>
+  <data name="Detail_NotComparable" xml:space="preserve">
+    <value>{0} and {1} do not compare: error {2}, {3}</value>
+  </data>
+  <data name="Detail_NotSame" xml:space="preserve">
+    <value>the two do not refer to the same object</value>
+  </data>
+  <data name="Detail_Same" xml:space="preserve">
+    <value>both refer to the same object</value>
+  </data>
+  <data name="Detail_NotArrays" xml:space="preserve">
+    <value>{0} and {1} are not both arrays</value>
+  </data>
+  <data name="Detail_BoundsDiffer" xml:space="preserve">
+    <value>the bounds differ: expected {0}, actual {1}</value>
+  </data>
+  <data name="Detail_Element" xml:space="preserve">
+    <value>element {0}: {1}</value>
+  </data>
+  <data name="Detail_SequencesEqual" xml:space="preserve">
+    <value>every element is equal</value>
+  </data>
+</root>
