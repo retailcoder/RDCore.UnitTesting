@@ -1,4 +1,5 @@
 using RDCore.SDK.Platform.Protocol;
+using RDCore.UnitTesting.Protocol;
 using System.Collections.Immutable;
 
 namespace RDCore.UnitTesting.Running;
