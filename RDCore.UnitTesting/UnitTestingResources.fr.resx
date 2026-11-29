@@ -42,4 +42,37 @@
   <data name="ExpectedErrorHandled_Message" xml:space="preserve">
     <value>Le test '{0}' gère lui-même ses erreurs : une erreur qu'il gère n'atteint pas son exécution, et '@ExpectedError ne la voit pas.</value>
   </data>
+  <data name="Run_RowValueNotALiteral" xml:space="preserve">
+    <value>Une valeur de cette ligne n&apos;est pas un littéral : la ligne ne s&apos;exécute pas.</value>
+  </data>
+  <data name="Run_AssertFailed" xml:space="preserve">
+    <value>Un Assert a échoué.</value>
+  </data>
+  <data name="Run_Inconclusive" xml:space="preserve">
+    <value>Le test n&apos;est pas concluant.</value>
+  </data>
+  <data name="Run_Error" xml:space="preserve">
+    <value>Erreur {0} : {1}</value>
+  </data>
+  <data name="Run_ExpectedErrorNotRaised" xml:space="preserve">
+    <value>L&apos;erreur attendue {0} n&apos;a pas été déclenchée.</value>
+  </data>
+  <data name="Run_ExpectedOtherError" xml:space="preserve">
+    <value>Erreur {0} attendue, mais l&apos;erreur {1} a été déclenchée : {2}</value>
+  </data>
+  <data name="Run_ExpectedErrorNotRead" xml:space="preserve">
+    <value>L&apos;erreur attendue {0} n&apos;est pas un nombre que l&apos;exécuteur peut lire : écrivez-la sous forme de code VBR ou de nombre.</value>
+  </data>
+  <data name="Run_Ended" xml:space="preserve">
+    <value>Le test a mis fin au programme avec une instruction End.</value>
+  </data>
+  <data name="Run_DidNotRun" xml:space="preserve">
+    <value>Le test ne s&apos;est pas exécuté ({0}) : {1}</value>
+  </data>
+  <data name="Run_ProcedureFailed" xml:space="preserve">
+    <value>{0} a déclenché l&apos;erreur {1} : {2}</value>
+  </data>
+  <data name="Run_ProcedureDidNotRun" xml:space="preserve">
+    <value>{0} ne s&apos;est pas exécuté ({1}) : {2}</value>
+  </data>
 </root>

@@ -42,4 +42,37 @@
   <data name="ExpectedErrorHandled_Message" xml:space="preserve">
     <value>Test '{0}' handles errors itself: an error it handles does not reach its run, and '@ExpectedError does not see it.</value>
   </data>
+  <data name="Run_RowValueNotALiteral" xml:space="preserve">
+    <value>A value of this row is not a literal: the row does not run.</value>
+  </data>
+  <data name="Run_AssertFailed" xml:space="preserve">
+    <value>An Assert failed.</value>
+  </data>
+  <data name="Run_Inconclusive" xml:space="preserve">
+    <value>The test is inconclusive.</value>
+  </data>
+  <data name="Run_Error" xml:space="preserve">
+    <value>Error {0}: {1}</value>
+  </data>
+  <data name="Run_ExpectedErrorNotRaised" xml:space="preserve">
+    <value>Expected error {0} was not raised.</value>
+  </data>
+  <data name="Run_ExpectedOtherError" xml:space="preserve">
+    <value>Expected error {0}, but error {1} was raised: {2}</value>
+  </data>
+  <data name="Run_ExpectedErrorNotRead" xml:space="preserve">
+    <value>The expected error {0} is not a number the runner can read: write it as a VBR code or as a number.</value>
+  </data>
+  <data name="Run_Ended" xml:space="preserve">
+    <value>The test ended the program with an End statement.</value>
+  </data>
+  <data name="Run_DidNotRun" xml:space="preserve">
+    <value>The test did not run ({0}): {1}</value>
+  </data>
+  <data name="Run_ProcedureFailed" xml:space="preserve">
+    <value>{0} raised error {1}: {2}</value>
+  </data>
+  <data name="Run_ProcedureDidNotRun" xml:space="preserve">
+    <value>{0} did not run ({1}): {2}</value>
+  </data>
 </root>
