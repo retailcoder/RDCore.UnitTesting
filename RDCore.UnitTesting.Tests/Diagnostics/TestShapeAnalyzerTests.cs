@@ -1,3 +1,4 @@
+using RDCore.SDK.Model;
 using RDCore.SDK.Model.AST.Declarations;
 using RDCore.UnitTesting.Diagnostics;
 using RDCore.UnitTesting.Protocol;
@@ -6,8 +7,8 @@ using static RDCore.UnitTesting.Tests.TestModules;
 namespace RDCore.UnitTesting.Tests.Diagnostics;
 
 // what keeps a procedure of a test module from running as its annotations say: a test, or a setup or cleanup procedure, that is not a Sub (RDT00001); a
-// test with a required parameter and no row (RDT00002); a row that does not fit the test's parameters (RDT00003). Each module is '@TestModule on line 0,
-// then the procedure's annotations from line 2, then the procedure.
+// test with a required parameter and no row (RDT00002); a row that does not fit the test's parameters (RDT00003); a test, or a setup or cleanup
+// procedure, that is not Public (RDT00009). Each module is '@TestModule on line 0, then the procedure's annotations from line 2, then the procedure.
 [TestClass]
 public sealed class TestShapeAnalyzerTests
 {
@@ -16,6 +17,7 @@ public sealed class TestShapeAnalyzerTests
     private static readonly string NotASub = TestDiagnostics.TestIsNotASub.ToString();
     private static readonly string NoRows = TestDiagnostics.TestParametersWithoutRows.ToString();
     private static readonly string Arity = TestDiagnostics.TestCaseArity.ToString();
+    private static readonly string NotPublic = TestDiagnostics.TestIsNotPublic.ToString();
 
     private static TestModules Module() => new TestModules().Annotate(TestAnnotations.TestModule).Blank();
 
@@ -94,6 +96,39 @@ public sealed class TestShapeAnalyzerTests
     {
         var module = Module().Annotate(TestAnnotations.TestMethod).Annotate(TestAnnotations.TestCase, Text("not a number"))
             .Procedure("Adds", parameters: [Parameter("a")]);
+
+        Assert.IsEmpty(Findings(Analyzer, module));
+    }
+
+    // a run calls a test, or a setup or cleanup procedure, from outside its module; the fix writes Public over the keyword that starts the header.
+    [TestMethod]
+    [DataRow(AccessModifier.Private, TestAnnotations.TestMethod)]
+    [DataRow(AccessModifier.Friend, TestAnnotations.TestMethod)]
+    [DataRow(AccessModifier.Private, TestAnnotations.ModuleInitialize)]
+    [DataRow(AccessModifier.Private, TestAnnotations.TestCleanup)]
+    public void APrivateOrFriendTestOrSetup_IsReportedAtItsName_WithAFixThatMakesItPublic(AccessModifier access, string annotation)
+    {
+        var module = Module().Annotate(annotation).Declared(access).Procedure("Adds");
+
+        var finding = Analyzer.Analyze(module.Context).Single();
+
+        Assert.AreEqual((NotPublic, 3), (finding.Code.ToString(), finding.Range.Start.Line));
+        StringAssert.Contains(finding.Message, access.ToString());
+        var fix = finding.Fixes!.Edits.Single();
+        StringAssert.Contains(fix.Title, "Adds");
+        var edit = fix.Edits.Single();
+        Assert.AreEqual(("Public", 3, 0, 3, access.ToString().Length),
+            (edit.NewText, edit.Range.Start.Line, edit.Range.Start.Character, edit.Range.End.Line, edit.Range.End.Character), "the keyword, and only it");
+    }
+
+    // a procedure with no access keyword is Public (MS-VBAL 5.3.1.1); a Private procedure that is no test, setup or cleanup is not run by a test run.
+    [TestMethod]
+    public void APublicOrImplicitTest_AndAPrivateHelper_AreNotReportedForTheirAccess()
+    {
+        var module = Module()
+            .Annotate(TestAnnotations.TestMethod).Procedure("Adds")
+            .Annotate(TestAnnotations.TestInitialize).Declared(AccessModifier.Implicit).Procedure("Setup")
+            .Blank().Declared(AccessModifier.Private).Procedure("Helper");
 
         Assert.IsEmpty(Findings(Analyzer, module));
     }

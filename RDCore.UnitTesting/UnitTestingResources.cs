@@ -12,6 +12,8 @@ internal static class UnitTestingResources
 
     public static string NotAServerLaunch => Get(nameof(NotAServerLaunch));
     public static string TestIsNotASub_Message => Get(nameof(TestIsNotASub_Message));
+    public static string TestIsNotPublic_Message => Get(nameof(TestIsNotPublic_Message));
+    public static string TestIsNotPublic_Fix => Get(nameof(TestIsNotPublic_Fix));
     public static string TestParametersWithoutRows_Message => Get(nameof(TestParametersWithoutRows_Message));
     public static string TestCaseArity_TooFew => Get(nameof(TestCaseArity_TooFew));
     public static string TestCaseArity_TooMany => Get(nameof(TestCaseArity_TooMany));
