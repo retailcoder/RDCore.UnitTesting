@@ -1,4 +1,3 @@
-using MediatR;
 using RDCore.SDK.Extensibility;
 using RDCore.SDK.Platform.Components;
 using RDCore.SDK.Platform.Protocol;
@@ -15,31 +14,6 @@ public sealed class RunProcedureSessionsTests
 {
     private static readonly Uri Project = new("file:///c:/tests/Tests.rdproj");
 
-    // the language server: it opens session "s1", answers each execute as the test scripts it, and records every request.
-    private sealed class RecordingServer : IPlatformRequests
-    {
-        public List<object> Sent { get; } = [];
-
-        public Func<RunExecuteParams, CancellationToken, HostRunSessionExecuteResult> Execute { get; set; }
-            = (_, _) => new HostRunSessionExecuteResult { Outcome = ExecutionOutcome.Completed };
-
-        public Task<TResult> SendAsync<TParams, TResult>(TParams request, CancellationToken token) where TParams : IRequest<TResult>
-        {
-            // as a request sent with a cancelled token is: never sent.
-            token.ThrowIfCancellationRequested();
-            Sent.Add(request!);
-            object answer = request switch
-            {
-                RunOpenParams => new HostRunSessionOpenResult { SessionId = "s1" },
-                RunExecuteParams execute => Execute(execute, token),
-                RunCloseParams => new HostRunSessionCloseResult { Closed = true },
-                _ => throw new AssertFailedException($"the runner sent {request}"),
-            };
-
-            return Task.FromResult((TResult)answer);
-        }
-    }
-
     private static ModulePlan Module(params string[] tests)
         => new("MathTests", new Uri("file:///c:/tests/MathTests.bas"), [], [], [], [],
             [.. tests.Select(test => new TestPlan(test, null, false, [new TestRow(null, test, [new RunValue("Long", "42")])], null))]);
@@ -55,7 +29,7 @@ public sealed class RunProcedureSessionsTests
     [TestMethod]
     public async Task AModule_RunsInASessionOfItsProject_WhichClosesOnceTheModuleRan()
     {
-        var server = new RecordingServer();
+        var server = new RecordingPlatform();
 
         await new TestRunner(new RunProcedureSessions(server)).RunAsync(Project, Module("Adds"), CancellationToken.None);
 
@@ -70,7 +44,7 @@ public sealed class RunProcedureSessionsTests
     [TestMethod]
     public async Task ATestsOutcome_IsWhatRDTestReported_AndNoOtherLibrary()
     {
-        var server = new RecordingServer
+        var server = new RecordingPlatform
         {
             Execute = (_, _) => new HostRunSessionExecuteResult
             {
@@ -91,7 +65,7 @@ public sealed class RunProcedureSessionsTests
     [TestMethod]
     public async Task ARunThatEndedTheProgram_ResetsTheSession_AsTheHostSaid()
     {
-        var server = new RecordingServer
+        var server = new RecordingPlatform
         {
             Execute = (execute, _) => new HostRunSessionExecuteResult
             {
@@ -110,7 +84,7 @@ public sealed class RunProcedureSessionsTests
     public async Task ACancelledRun_StillClosesItsSession()
     {
         using var cancel = new CancellationTokenSource();
-        var server = new RecordingServer
+        var server = new RecordingPlatform
         {
             Execute = (_, token) =>
             {
