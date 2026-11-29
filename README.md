@@ -10,17 +10,25 @@
 
 This repository is for **RDCore.UnitTesting**, the unit testing extension of the [RDCore](https://github.com/rubberduck-vba/RDCore) platform, for RD-VBA code. Annotations make a standard module a test module and its procedures its tests; the extension runs beside the platform's language server, finds a module's tests and reports, under `RDT` codes, the ones that cannot run. `rdc test <workspace>` runs them, with the `Assert` module of the extension's `RDTest` library, and can write a JUnit report. It builds on the [RDCore.SDK](https://github.com/rubberduck-vba/RDCore.SDK) package, and its test protocol is the RDCore.UnitTesting.Protocol package.
 
+[![NuGet](https://img.shields.io/nuget/vpre/RDCore.UnitTesting.Protocol)](https://www.nuget.org/packages/RDCore.UnitTesting.Protocol)
 [![Build and Test](https://github.com/rubberduck-vba/RDCore.UnitTesting/actions/workflows/build.yml/badge.svg)](https://github.com/rubberduck-vba/RDCore.UnitTesting/actions/workflows/build.yml)
+[![Coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/rubberduck-vba/RDCore.UnitTesting/badges/coverage.json)](https://github.com/rubberduck-vba/RDCore.UnitTesting/actions/workflows/build.yml)
 
 ## Installation
 
-RDCore.UnitTesting is in **pre-alpha** development, with no release: it builds from its source ([Building from source](#building-from-source)). From the repository root, `PublishExtension.ps1` builds the extension and publishes it into an RDCore platform's `Extensions/RDCore.UnitTesting/` folder:
+The latest release is [v0.1.0-alpha](https://github.com/rubberduck-vba/RDCore.UnitTesting/releases/tag/v0.1.0-alpha), an alpha prerelease, for `rdc` v0.2.10-alpha or later. The extension builds from its source at that tag ([Building from source](#building-from-source)). From the repository root, `PublishExtension.ps1` builds the extension and publishes it into an RDCore platform's `Extensions/RDCore.UnitTesting/` folder:
 
 ```powershell
 ./PublishExtension.ps1 -PlatformRoot <platform folder>
 ```
 
 The platform folder is the one that holds `rdc`, `runtime/` and `Extensions/`. The platform loads the extension when `RDCore.UnitTesting` is in its allow list.
+
+The test protocol, for a client that shows tests, is the RDCore.UnitTesting.Protocol package on NuGet:
+
+```powershell
+dotnet add package RDCore.UnitTesting.Protocol --prerelease
+```
 
 ## Building from source
 

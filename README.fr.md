@@ -10,17 +10,25 @@
 
 Ce dépôt est celui de **RDCore.UnitTesting**, l'extension de tests unitaires de la plateforme [RDCore](https://github.com/rubberduck-vba/RDCore), pour le code RD-VBA. Des annotations font d'un module standard un module de test et de ses procédures ses tests; l'extension s'exécute à côté du serveur de langage de la plateforme, découvre les tests d'un module et signale, sous des codes `RDT`, ceux qui ne peuvent pas s'exécuter. `rdc test <workspace>` les exécute, avec le module `Assert` de la bibliothèque `RDTest` de l'extension, et peut écrire un rapport JUnit. Elle s'appuie sur le paquet [RDCore.SDK](https://github.com/rubberduck-vba/RDCore.SDK), et son protocole de test est le paquet RDCore.UnitTesting.Protocol.
 
+[![NuGet](https://img.shields.io/nuget/vpre/RDCore.UnitTesting.Protocol)](https://www.nuget.org/packages/RDCore.UnitTesting.Protocol)
 [![Build and Test](https://github.com/rubberduck-vba/RDCore.UnitTesting/actions/workflows/build.yml/badge.svg)](https://github.com/rubberduck-vba/RDCore.UnitTesting/actions/workflows/build.yml)
+[![Coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/rubberduck-vba/RDCore.UnitTesting/badges/coverage.json)](https://github.com/rubberduck-vba/RDCore.UnitTesting/actions/workflows/build.yml)
 
 ## Installation
 
-RDCore.UnitTesting est en développement **pré-alpha**, sans version publiée : il se compile à partir de ses sources ([Compiler à partir des sources](#compiler-à-partir-des-sources)). À partir de la racine du dépôt, `PublishExtension.ps1` compile l'extension et la publie dans le dossier `Extensions/RDCore.UnitTesting/` d'une plateforme RDCore :
+La dernière version est [v0.1.0-alpha](https://github.com/rubberduck-vba/RDCore.UnitTesting/releases/tag/v0.1.0-alpha), une préversion alpha, pour `rdc` v0.2.10-alpha ou plus récent. L'extension se compile à partir de ses sources à cette étiquette ([Compiler à partir des sources](#compiler-à-partir-des-sources)). À partir de la racine du dépôt, `PublishExtension.ps1` compile l'extension et la publie dans le dossier `Extensions/RDCore.UnitTesting/` d'une plateforme RDCore :
 
 ```powershell
 ./PublishExtension.ps1 -PlatformRoot <dossier de la plateforme>
 ```
 
 Le dossier de la plateforme est celui qui contient `rdc`, `runtime/` et `Extensions/`. La plateforme charge l'extension quand `RDCore.UnitTesting` est dans sa liste d'autorisation.
+
+Le protocole de test, pour un client qui affiche les tests, est le paquet RDCore.UnitTesting.Protocol sur NuGet :
+
+```powershell
+dotnet add package RDCore.UnitTesting.Protocol --prerelease
+```
 
 ## Compiler à partir des sources
 
