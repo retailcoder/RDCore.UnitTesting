@@ -43,7 +43,7 @@
     <value>Le test '{0}' gère lui-même ses erreurs : une erreur qu'il gère n'atteint pas son exécution, et '@ExpectedError ne la voit pas.</value>
   </data>
   <data name="Run_RowValueNotALiteral" xml:space="preserve">
-    <value>Une valeur de cette ligne n&apos;est pas un littéral : la ligne ne s&apos;exécute pas.</value>
+    <value>Une valeur de cette rangée n&apos;est pas un littéral : la rangée ne s&apos;exécute pas.</value>
   </data>
   <data name="Run_AssertFailed" xml:space="preserve">
     <value>Un Assert a échoué.</value>

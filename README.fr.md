@@ -8,7 +8,7 @@
 
 ## Aperçu
 
-Ce dépôt est celui de **RDCore.UnitTesting**, l'extension de tests unitaires de la plateforme [RDCore](https://github.com/rubberduck-vba/RDCore), pour le code RD-VBA. Des annotations font d'un module standard un module de test et de ses procédures ses tests; l'extension s'exécute à côté du serveur de langage de la plateforme, découvre les tests d'un module et signale, sous des codes `RDT`, ceux qui ne peuvent pas s'exécuter. Elle s'appuie sur le paquet [RDCore.SDK](https://github.com/rubberduck-vba/RDCore.SDK), et son protocole de test est le paquet RDCore.UnitTesting.Protocol.
+Ce dépôt est celui de **RDCore.UnitTesting**, l'extension de tests unitaires de la plateforme [RDCore](https://github.com/rubberduck-vba/RDCore), pour le code RD-VBA. Des annotations font d'un module standard un module de test et de ses procédures ses tests; l'extension s'exécute à côté du serveur de langage de la plateforme, découvre les tests d'un module et signale, sous des codes `RDT`, ceux qui ne peuvent pas s'exécuter. `rdc test <workspace>` les exécute, avec le module `Assert` de la bibliothèque `RDTest` de l'extension, et peut écrire un rapport JUnit. Elle s'appuie sur le paquet [RDCore.SDK](https://github.com/rubberduck-vba/RDCore.SDK), et son protocole de test est le paquet RDCore.UnitTesting.Protocol.
 
 [![Build and Test](https://github.com/rubberduck-vba/RDCore.UnitTesting/actions/workflows/build.yml/badge.svg)](https://github.com/rubberduck-vba/RDCore.UnitTesting/actions/workflows/build.yml)
 
@@ -20,7 +20,7 @@ RDCore.UnitTesting est en développement **pré-alpha**, sans version publiée :
 ./PublishExtension.ps1 -PlatformRoot <dossier de la plateforme>
 ```
 
-La plateforme charge l'extension quand `RDCore.UnitTesting` est dans sa liste d'autorisation.
+Le dossier de la plateforme est celui qui contient `rdc`, `runtime/` et `Extensions/`. La plateforme charge l'extension quand `RDCore.UnitTesting` est dans sa liste d'autorisation.
 
 ## Compiler à partir des sources
 

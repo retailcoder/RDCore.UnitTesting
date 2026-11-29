@@ -11,8 +11,8 @@ using RDCore.UnitTesting.Running;
 namespace RDCore.UnitTesting.Reporting;
 
 // `rdc test <workspace> [--report junit <path>]`, as rdc runs it through the language server: the workspace's modules come from the language server, the
-// tests are found in them as the diagnostics find them, and each project's test modules run in run sessions of that project. A relative report path is the
-// folder's rdc ran in.
+// tests are found in them as the diagnostics find them, and each project's test modules run in run sessions of that project. A relative report path is
+// relative to the folder rdc ran in.
 internal sealed class TestVerb(IPlatformRequests requests) : ICliVerb
 {
     public async Task<int> ExecuteAsync(CliVerbRun run, CancellationToken token)

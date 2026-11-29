@@ -7,7 +7,7 @@
 <hr/>
 
 > [!NOTE]
-> RDCore.UnitTesting est en pré-alpha. L'extension découvre les tests et signale ceux qui ne peuvent pas s'exécuter, mais elle n'exécute pas de tests.
+> RDCore.UnitTesting est en pré-alpha. `rdc test <workspace>` exécute les tests d'un espace de travail à partir de la ligne de commande; l'éditeur n'en exécute aucun.
 
 ---
 ## Ce que c'est
@@ -24,7 +24,13 @@ Public Sub AddsTwoNumbers()
 End Sub
 ```
 
-Les annotations sont des commentaires pour VBA : le module demeure un module standard VBA.
+Les annotations sont des commentaires pour VBA : le module demeure un module standard VBA. `Assert` est le module de la bibliothèque `RDTest`, que le projet référence (`"References": [ { "Name": "RDTest" } ]` dans son `.rdproj`). L'exécuteur appelle les tests et les procédures de préparation et de nettoyage de l'extérieur de leur module : ils sont donc `Public`.
+
+```
+rdc test <workspace> [--report junit <path>]
+```
+
+`rdc test` écrit une ligne pour chaque exécution de test, puis `Passed: n, Failed: n, Skipped: n`, où Skipped compte les tests ignorés et non concluants. Il se termine avec 0 quand aucun test n'a échoué, 1 quand un test a échoué, et 2 pour des arguments qu'il ne prend pas. `--report junit` écrit aussi les résultats dans un fichier XML JUnit.
 
 ---
 ## Les annotations
@@ -49,7 +55,9 @@ Les annotations sont des commentaires pour VBA : le module demeure un module sta
 |L'extension, démarrée par la plateforme|Fonctionne.|
 |Les annotations : complétion et descriptions dans l'éditeur|Fonctionne dans une plateforme RDCore qui charge l'extension.|
 |La découverte des tests, et les [diagnostics](diagnostics/rdt00001.md) d'un test qui ne peut pas s'exécuter|Fonctionne dans une plateforme RDCore qui charge l'extension.|
-|L'exécution des tests, `Assert`, `rdc test`|Non implémenté.|
+|L'exécution des tests avec `rdc test` : l'ordre d'exécution, les rangées `'@TestCase`, `'@ExpectedError` et le rapport JUnit|Fonctionne dans une plateforme RDCore qui charge l'extension.|
+|`Assert`, dans la bibliothèque `RDTest` : ses 13 vérifications, qui comparent comme `=` et `Is` dans le module appelant|Fonctionne.|
+|L'exécution des tests à partir de l'éditeur|Non implémenté.|
 
 ---
 [ACCUEIL](index.fr.md) • [HOME](index.md) | [RDCore](https://rubberduck-vba.github.io/RDCore/index.fr.html) | 🌐 [rubberduckvba.ca](https://rubberduckvba.ca)

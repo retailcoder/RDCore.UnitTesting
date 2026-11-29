@@ -6,7 +6,7 @@ namespace RDCore.UnitTesting.Running;
 // runs test modules, each in a session of its own:
 //  - ModuleInitialize once at the start of the module's run, TestInitialize before every test, TestCleanup after every test whatever its outcome, and
 //    ModuleCleanup once after the last test;
-//  - an error ends only its test (R1 (a)): the runner is the test's caller, records the outcome, runs the cleanup and goes on with the module's state as
+//  - an error ends only its test: the runner is the test's caller, records the outcome, runs the cleanup and goes on with the module's state as
 //    the test left it. A run that reset the session (an End statement) has the module initialized again before the next test;
 //  - a test whose module failed to initialize does not run, and fails naming the procedure that failed.
 // A cancel ends the whole run.
