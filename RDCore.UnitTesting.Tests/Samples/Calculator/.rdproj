@@ -1,0 +1,12 @@
+{
+  "Version": "1.3",
+  "Configuration": [],
+  "ProjectInfo": {
+    "Name": "Sample",
+    "References": [ { "Name": "RDTest" } ],
+    "Modules": [ "Calculator.bas", "CalculatorTests.bas" ],
+    "OtherFiles": [],
+    "Folders": [],
+    "build": { "outputType": "Library" }
+  }
+}

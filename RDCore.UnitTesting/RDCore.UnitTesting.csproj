@@ -8,7 +8,14 @@
 
   <ItemGroup>
     <ProjectReference Include="..\RDCore.UnitTesting.Protocol\RDCore.UnitTesting.Protocol.csproj" />
+    <!-- RDTest's provider, which the environment host loads from the extension's folder. -->
+    <ProjectReference Include="..\RDCore.UnitTesting.Runtime\RDCore.UnitTesting.Runtime.csproj" />
     <InternalsVisibleTo Include="RDCore.UnitTesting.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- RDTest's library description, in the extension's folder where the platform reads it: Symbols/RDTest.json. -->
+    <None Include="Symbols/RDTest.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

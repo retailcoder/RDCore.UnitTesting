@@ -14,3 +14,5 @@
   href: rdt00007.md
 - name: "RDT00008: Expected error handled by the test"
   href: rdt00008.md
+- name: "RDT00009: Test is not Public"
+  href: rdt00009.md

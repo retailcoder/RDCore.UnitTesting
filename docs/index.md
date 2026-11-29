@@ -1,8 +1,13 @@
 # RDCore.UnitTesting
 <sup>_Ce document est disponible en [français](index.fr.md)_</sup>
 
+![VIVAT CUCUMIS](images/vivat-cucumis-stonecore.png)
+<h6 align='center'>V I V A T ❤️ C U C U M I S ™</h6>
+<p align='center'><small><a href='https://rubberduckvba.ca'>rubberduckvba.ca</a></small></p>
+<hr/>
+
 > [!NOTE]
-> RDCore.UnitTesting is pre-alpha. The extension finds tests and reports the ones that cannot run, but it does not run tests.
+> RDCore.UnitTesting is an alpha prerelease ([v0.1.0-alpha](https://github.com/rubberduck-vba/RDCore.UnitTesting/releases/tag/v0.1.0-alpha)), for `rdc` v0.2.10-alpha or later. `rdc test <workspace>` runs a workspace's tests from the command line; the editor runs none.
 
 ---
 ## What it is
@@ -19,7 +24,13 @@ Public Sub AddsTwoNumbers()
 End Sub
 ```
 
-The annotations are comments to VBA, so the module remains a VBA standard module.
+The annotations are comments to VBA, so the module remains a VBA standard module. `Assert` is the module of the `RDTest` library, which the project references (`"References": [ { "Name": "RDTest" } ]` in its `.rdproj`). The runner calls the tests and the setup and cleanup procedures from outside their module, so they are `Public`.
+
+```
+rdc test <workspace> [--report junit <path>]
+```
+
+`rdc test` writes a line for each test run, then `Passed: n, Failed: n, Skipped: n`, where Skipped counts the ignored and the inconclusive tests. It exits with 0 when no test failed, 1 when one did, and 2 for arguments it does not take. `--report junit` also writes the results as a JUnit XML file.
 
 ---
 ## The annotations
@@ -44,7 +55,9 @@ The annotations are comments to VBA, so the module remains a VBA standard module
 |The extension, started by the platform|Works.|
 |The annotations: completion and descriptions in the editor|Works in an RDCore platform that loads the extension.|
 |Finding tests, and the [diagnostics](diagnostics/rdt00001.md) of a test that cannot run|Works in an RDCore platform that loads the extension.|
-|Running tests, `Assert`, `rdc test`|Not implemented.|
+|Running tests with `rdc test`: the run order, `'@TestCase` rows, `'@ExpectedError`, and the JUnit report|Works in an RDCore platform that loads the extension.|
+|`Assert`, in the `RDTest` library: its 13 checks, which compare as `=` and `Is` do in the calling module|Works.|
+|Running tests from the editor|Not implemented.|
 
 ---
 [ACCUEIL](index.fr.md) • [HOME](index.md) | [RDCore](https://rubberduck-vba.github.io/RDCore/) | 🌐 [rubberduckvba.ca](https://rubberduckvba.ca)

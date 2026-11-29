@@ -12,6 +12,8 @@ using RDCore.SDK.Server.Configuration;
 using RDCore.SDK.Server.Services;
 using RDCore.SDK.Server.Services.States;
 using RDCore.UnitTesting.Diagnostics;
+using RDCore.UnitTesting.Reporting;
+using RDCore.UnitTesting.Running;
 using System.Reflection;
 
 namespace RDCore.UnitTesting;
@@ -44,6 +46,8 @@ internal sealed class UnitTestingExtensionApp(
     protected override void ConfigureServices(IServiceCollection services)
     {
         services.AddSingleton<ICoreDiagnosticsFactory>(Diagnostics);
+        // what `rdc test` sends the language server, over the connection's facade.
+        services.AddScoped<IPlatformRequests, LanguageServerRequests>();
         foreach (var analyzer in Analyzers)
         {
             services.AddSingleton(analyzer);
