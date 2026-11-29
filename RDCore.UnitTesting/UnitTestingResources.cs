@@ -35,4 +35,9 @@ internal static class UnitTestingResources
     public static string Run_DidNotRun => Get(nameof(Run_DidNotRun));
     public static string Run_ProcedureFailed => Get(nameof(Run_ProcedureFailed));
     public static string Run_ProcedureDidNotRun => Get(nameof(Run_ProcedureDidNotRun));
+
+    public static string Args_NoWorkspace => Get(nameof(Args_NoWorkspace));
+    public static string Args_Unexpected => Get(nameof(Args_Unexpected));
+    public static string Args_ReportNeedsFormatAndPath => Get(nameof(Args_ReportNeedsFormatAndPath));
+    public static string Args_UnknownReport => Get(nameof(Args_UnknownReport));
 }

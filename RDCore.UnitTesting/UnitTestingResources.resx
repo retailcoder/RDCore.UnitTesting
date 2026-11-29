@@ -75,4 +75,16 @@
   <data name="Run_ProcedureDidNotRun" xml:space="preserve">
     <value>{0} did not run ({1}): {2}</value>
   </data>
+  <data name="Args_NoWorkspace" xml:space="preserve">
+    <value>Name the workspace whose tests run: rdc test &lt;workspace&gt; [--report junit &lt;path&gt;].</value>
+  </data>
+  <data name="Args_Unexpected" xml:space="preserve">
+    <value>Unexpected argument: {0}</value>
+  </data>
+  <data name="Args_ReportNeedsFormatAndPath" xml:space="preserve">
+    <value>{0} takes a format and a path: {0} junit &lt;path&gt;.</value>
+  </data>
+  <data name="Args_UnknownReport" xml:space="preserve">
+    <value>&apos;{0}&apos; is not a report format: the format is {1}.</value>
+  </data>
 </root>
