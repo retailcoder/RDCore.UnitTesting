@@ -1,0 +1,253 @@
+{
+  "formatVersion": 7,
+  "name": "RDTest",
+  "description": "RD-VBA unit testing",
+  "modules": [
+    {
+      "name": "Assert",
+      "description": "Checks a test's results. A failed check fails the test and the test goes on; the test's outcome is its first failed check.",
+      "members": [
+        {
+          "name": "IsTrue",
+          "description": "Fails the test unless Condition is True.",
+          "parameters": [
+            {
+              "name": "Condition",
+              "type": "Boolean",
+              "isByVal": true
+            },
+            {
+              "name": "Message",
+              "type": "String",
+              "isByVal": true,
+              "isOptional": true,
+              "defaultValue": "\"\""
+            }
+          ]
+        },
+        {
+          "name": "IsFalse",
+          "description": "Fails the test unless Condition is False.",
+          "parameters": [
+            {
+              "name": "Condition",
+              "type": "Boolean",
+              "isByVal": true
+            },
+            {
+              "name": "Message",
+              "type": "String",
+              "isByVal": true,
+              "isOptional": true,
+              "defaultValue": "\"\""
+            }
+          ]
+        },
+        {
+          "name": "IsNothing",
+          "description": "Fails the test unless Value is Nothing.",
+          "parameters": [
+            {
+              "name": "Value",
+              "type": "Variant",
+              "isByVal": true
+            },
+            {
+              "name": "Message",
+              "type": "String",
+              "isByVal": true,
+              "isOptional": true,
+              "defaultValue": "\"\""
+            }
+          ]
+        },
+        {
+          "name": "IsNotNothing",
+          "description": "Fails the test when Value is Nothing, or is not an object.",
+          "parameters": [
+            {
+              "name": "Value",
+              "type": "Variant",
+              "isByVal": true
+            },
+            {
+              "name": "Message",
+              "type": "String",
+              "isByVal": true,
+              "isOptional": true,
+              "defaultValue": "\"\""
+            }
+          ]
+        },
+        {
+          "name": "AreEqual",
+          "description": "Fails the test unless Expected = Actual is True, compared as = compares in the calling module.",
+          "parameters": [
+            {
+              "name": "Expected",
+              "type": "Variant",
+              "isByVal": true
+            },
+            {
+              "name": "Actual",
+              "type": "Variant",
+              "isByVal": true
+            },
+            {
+              "name": "Message",
+              "type": "String",
+              "isByVal": true,
+              "isOptional": true,
+              "defaultValue": "\"\""
+            }
+          ]
+        },
+        {
+          "name": "AreNotEqual",
+          "description": "Fails the test when Expected = Actual is True, compared as = compares in the calling module.",
+          "parameters": [
+            {
+              "name": "Expected",
+              "type": "Variant",
+              "isByVal": true
+            },
+            {
+              "name": "Actual",
+              "type": "Variant",
+              "isByVal": true
+            },
+            {
+              "name": "Message",
+              "type": "String",
+              "isByVal": true,
+              "isOptional": true,
+              "defaultValue": "\"\""
+            }
+          ]
+        },
+        {
+          "name": "AreSame",
+          "description": "Fails the test unless Expected Is Actual: the same object, or both Nothing.",
+          "parameters": [
+            {
+              "name": "Expected",
+              "type": "Variant",
+              "isByVal": true
+            },
+            {
+              "name": "Actual",
+              "type": "Variant",
+              "isByVal": true
+            },
+            {
+              "name": "Message",
+              "type": "String",
+              "isByVal": true,
+              "isOptional": true,
+              "defaultValue": "\"\""
+            }
+          ]
+        },
+        {
+          "name": "AreNotSame",
+          "description": "Fails the test when Expected Is Actual.",
+          "parameters": [
+            {
+              "name": "Expected",
+              "type": "Variant",
+              "isByVal": true
+            },
+            {
+              "name": "Actual",
+              "type": "Variant",
+              "isByVal": true
+            },
+            {
+              "name": "Message",
+              "type": "String",
+              "isByVal": true,
+              "isOptional": true,
+              "defaultValue": "\"\""
+            }
+          ]
+        },
+        {
+          "name": "SequenceEquals",
+          "description": "Fails the test unless the two arrays have the same bounds and each element of Expected = its element of Actual.",
+          "parameters": [
+            {
+              "name": "Expected",
+              "type": "Variant",
+              "isByVal": true
+            },
+            {
+              "name": "Actual",
+              "type": "Variant",
+              "isByVal": true
+            },
+            {
+              "name": "Message",
+              "type": "String",
+              "isByVal": true,
+              "isOptional": true,
+              "defaultValue": "\"\""
+            }
+          ]
+        },
+        {
+          "name": "NotSequenceEquals",
+          "description": "Fails the test when the two arrays have the same bounds and each element of Expected = its element of Actual.",
+          "parameters": [
+            {
+              "name": "Expected",
+              "type": "Variant",
+              "isByVal": true
+            },
+            {
+              "name": "Actual",
+              "type": "Variant",
+              "isByVal": true
+            },
+            {
+              "name": "Message",
+              "type": "String",
+              "isByVal": true,
+              "isOptional": true,
+              "defaultValue": "\"\""
+            }
+          ]
+        },
+        {
+          "name": "Fail",
+          "description": "Fails the test.",
+          "parameters": [
+            {
+              "name": "Message",
+              "type": "String",
+              "isByVal": true,
+              "isOptional": true,
+              "defaultValue": "\"\""
+            }
+          ]
+        },
+        {
+          "name": "Inconclusive",
+          "description": "Makes the test inconclusive, unless a check failed.",
+          "parameters": [
+            {
+              "name": "Message",
+              "type": "String",
+              "isByVal": true,
+              "isOptional": true,
+              "defaultValue": "\"\""
+            }
+          ]
+        },
+        {
+          "name": "Succeed",
+          "description": "Reports that the test passed this far: a test with no failed check passes."
+        }
+      ]
+    }
+  ]
+}

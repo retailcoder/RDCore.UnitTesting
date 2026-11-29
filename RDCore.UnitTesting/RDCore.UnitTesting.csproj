@@ -11,4 +11,9 @@
     <InternalsVisibleTo Include="RDCore.UnitTesting.Tests" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- RDTest's library description, in the extension's folder where the platform reads it: Symbols/RDTest.json. -->
+    <None Include="Symbols/RDTest.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
