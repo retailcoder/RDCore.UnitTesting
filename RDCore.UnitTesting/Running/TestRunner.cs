@@ -160,8 +160,7 @@ internal sealed class TestRunner(ITestRunSessions sessions)
             case ExecutionOutcome.Halted when execution.SessionReset:
                 return ErrorOf(result, run, UnitTestingResources.Run_Ended);
             default:
-                return ErrorOf(result, run, string.Format(UnitTestingResources.Culture, UnitTestingResources.Run_DidNotRun, run.Outcome,
-                    run.ErrorMessage));
+                return ErrorOf(result, run, string.Format(UnitTestingResources.Culture, UnitTestingResources.Run_DidNotRun, run.Outcome, WhyNot(run)));
         }
 
         return execution.Reports.FirstOrDefault(report => report.Kind == TestReportKinds.Inconclusive) is { } inconclusive
@@ -180,6 +179,10 @@ internal sealed class TestRunner(ITestRunSessions sessions)
             Message = message,
         };
 
+    // why a run did not run: what the host said, which is its syntax errors when the project could not be loaded.
+    private static string WhyNot(ExecuteResult run)
+        => run.ErrorMessage is { Length: > 0 } message ? message : string.Join("; ", run.Diagnostics);
+
     private static TestRunResult ResultOf(ModulePlan module, TestPlan test, TestRow run, TestOutcome outcome)
         => new(module.Name, test.Name, run.Row, run.DisplayName, test.Category, outcome);
 
@@ -197,7 +200,7 @@ internal sealed class TestRunner(ITestRunSessions sessions)
                 Outcome = TestOutcome.Failed, Failure = FailureKind.Error, ErrorNumber = Run.ErrorNumber, Line = Run.ErrorLine, LineModule = Run.ErrorModule,
                 Message = Run.Outcome is ExecutionOutcome.RuntimeError
                     ? string.Format(UnitTestingResources.Culture, UnitTestingResources.Run_ProcedureFailed, Procedure, Run.ErrorNumber, Run.ErrorMessage)
-                    : string.Format(UnitTestingResources.Culture, UnitTestingResources.Run_ProcedureDidNotRun, Procedure, Run.Outcome, Run.ErrorMessage),
+                    : string.Format(UnitTestingResources.Culture, UnitTestingResources.Run_ProcedureDidNotRun, Procedure, Run.Outcome, WhyNot(Run)),
             };
     }
 }
