@@ -249,4 +249,24 @@ public sealed class TestRunnerTests
         Assert.AreEqual(2, sessions.Opened);
         Assert.AreEqual(2, sessions.Closed);
     }
+
+    // a project the host cannot load answers SyntaxError, its reasons in Diagnostics and no ErrorMessage: the test that did not run says them, whether it
+    // was the module's setup or the test itself that the host refused.
+    [TestMethod]
+    [DataRow("ModuleInitialize")]
+    [DataRow("First")]
+    public async Task AProjectThatDoesNotLoad_FailsTheTest_WithTheHostsReasons(string refused)
+    {
+        var notLoaded = new TestExecution(new ExecuteResult
+        {
+            Outcome = ExecutionOutcome.SyntaxError, Diagnostics = ["Method or data member not found: Setup", "Variable not defined: total"],
+        }, [], false);
+        var sessions = new ScriptedSessions().Answer(refused, notLoaded);
+
+        var test = (await RunAsync(sessions, Module("First"))).Single();
+
+        Assert.AreEqual((TestOutcome.Failed, FailureKind.Error), (test.Outcome, test.Failure));
+        StringAssert.Contains(test.Message, "Method or data member not found: Setup");
+        StringAssert.Contains(test.Message, "Variable not defined: total");
+    }
 }
