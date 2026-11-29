@@ -7,12 +7,13 @@ The extension is published to <PlatformRoot>/Extensions/RDCore.UnitTesting/, and
 its annotations: the language server discovers the extension by that manifest, and loads it when "RDCore.UnitTesting" is in its Allowed list. The
 manifest records the SHA-512 of the executable, so nothing may change the executable after this script runs.
 
-The platform's rdc describes the extension, through the dotnet host (`dotnet rdc.dll`), so a tree published for another system is described the same way.
+The platform's rdc describes the extension, through the dotnet host (`dotnet runtime/rdc.dll`), so a tree published for another system is described the
+same way.
 It describes it as an unsigned local build (`--unsafe-dev-mode`), as PlatformPublish.ps1 does for the extensions it publishes.
 The platform is built on an RDCore.SDK at least as recent as the one RDCore.UnitTesting is built on.
 
 .PARAMETER PlatformRoot
-The folder of the platform: the one that holds RDCore.CLI/ and Extensions/.
+The folder of the platform: the one that holds rdc, runtime/ and Extensions/.
 
 .PARAMETER Configuration
 The build configuration: Release unless given.
@@ -40,9 +41,9 @@ param(
 $ErrorActionPreference = "Stop"
 
 $root = (Resolve-Path -LiteralPath $PlatformRoot).Path
-if (-not (Test-Path -LiteralPath (Join-Path $root "RDCore.CLI/rdc.dll")))
+if (-not (Test-Path -LiteralPath (Join-Path $root "runtime/rdc.dll")))
 {
-    throw "'$root' is not the folder of a platform: it has no RDCore.CLI/rdc.dll."
+    throw "'$root' is not the folder of a platform: it has no runtime/rdc.dll."
 }
 
 $extensionFolder = Join-Path $root "Extensions/RDCore.UnitTesting"
@@ -61,12 +62,13 @@ if ($LASTEXITCODE -ne 0)
 $forWindows = if ($RuntimeIdentifier) { $RuntimeIdentifier.StartsWith("win", [StringComparison]::OrdinalIgnoreCase) } else { $env:OS -eq "Windows_NT" }
 $executable = if ($forWindows) { "RDCore.UnitTesting.exe" } else { "RDCore.UnitTesting" }
 
-# relative to the extension folder it runs in, so that no folder name of the platform root is in the path.
+# relative to the extension folder it runs in, so that no folder name of the platform root is in the path. runtime/ holds no rdcore.json, so rdc is
+# told the root, two folders up.
 Push-Location -LiteralPath $extensionFolder
 try
 {
-    & dotnet "../../RDCore.CLI/rdc.dll" describe-ext $executable --description "RDCore.UnitTesting: the test modules and tests of RD-VBA code." `
-        --overwrite --unsafe-dev-mode | Out-Host
+    & dotnet "../../runtime/rdc.dll" describe-ext $executable --description "RDCore.UnitTesting: the test modules and tests of RD-VBA code." `
+        --overwrite --unsafe-dev-mode --platform-root "../.." | Out-Host
     if ($LASTEXITCODE -ne 0)
     {
         throw "describe-ext failed (exit $LASTEXITCODE)."
