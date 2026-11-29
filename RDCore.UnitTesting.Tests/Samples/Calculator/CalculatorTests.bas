@@ -5,12 +5,12 @@ Option Explicit
 Private initialized As Long
 
 '@ModuleInitialize
-Private Sub ModuleInitialize()
+Public Sub ModuleInitialize()
     initialized = 0
 End Sub
 
 '@TestInitialize
-Private Sub TestInitialize()
+Public Sub TestInitialize()
     initialized = initialized + 1
 End Sub
 
