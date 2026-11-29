@@ -1,6 +1,11 @@
 # RDCore.UnitTesting
 <sup>_This document is available in [English](index.md)_</sup>
 
+![VIVAT CUCUMIS](images/vivat-cucumis-stonecore.png)
+<h6 align='center'>V I V A T ❤️ C U C U M I S ™</h6>
+<p align='center'><small><a href='https://rubberduckvba.ca'>rubberduckvba.ca</a></small></p>
+<hr/>
+
 > [!NOTE]
 > RDCore.UnitTesting est en pré-alpha. L'extension découvre les tests et signale ceux qui ne peuvent pas s'exécuter, mais elle n'exécute pas de tests.
 
