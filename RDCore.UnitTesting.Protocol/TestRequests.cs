@@ -2,7 +2,7 @@ namespace RDCore.UnitTesting.Protocol;
 
 /// <summary>
 /// The methods of the test protocol, which a client of the platform's language server sends to find and run a workspace's tests. The language server
-/// relays them to RDCore.UnitTesting, which declares their prefix, and relays the extension's notifications back to the client.
+/// relays them to RDCore.UnitTesting, and relays the extension's notifications back to the client.
 /// </summary>
 /// <remarks>
 /// Every record of the protocol is plain JSON with camel-case member names: strings, numbers, booleans, arrays and objects, enums as their numbers. A
