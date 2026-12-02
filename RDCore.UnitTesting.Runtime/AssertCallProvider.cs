@@ -90,7 +90,7 @@ internal sealed class AssertCallProvider(IExtensionRuntime runtime) : IExternalC
     private static Outcome? Check(bool passed, string detail) => passed ? null : new Outcome(Failed, detail);
 
     private static Outcome? IsNothing(VBTypedValue value, bool expected)
-        => Unwrapped(value) switch
+        => value.Unwrapped switch
         {
             VBObjectValue held when held.IsNothing() == expected => null,
             VBObjectValue held when expected => new Outcome(Failed, string.Format(AssertResources.Culture, AssertResources.Detail_NotNothing, Describe(held))),
@@ -119,7 +119,7 @@ internal sealed class AssertCallProvider(IExtensionRuntime runtime) : IExternalC
 
     private Outcome? SequenceEquals(VBTypedValue expectedValue, VBTypedValue actualValue, bool expected)
     {
-        if (Unwrapped(expectedValue) is not VBArrayValue expectedArray || Unwrapped(actualValue) is not VBArrayValue actualArray)
+        if (expectedValue.Unwrapped is not VBArrayValue expectedArray || actualValue.Unwrapped is not VBArrayValue actualArray)
         {
             return new Outcome(Failed,
                 string.Format(AssertResources.Culture, AssertResources.Detail_NotArrays, Describe(expectedValue), Describe(actualValue)));
@@ -138,10 +138,10 @@ internal sealed class AssertCallProvider(IExtensionRuntime runtime) : IExternalC
         notComparable = false;
         if (!expected.Dimensions.SequenceEqual(actual.Dimensions))
         {
-            return string.Format(AssertResources.Culture, AssertResources.Detail_BoundsDiffer, Bounds(expected), Bounds(actual));
+            return string.Format(AssertResources.Culture, AssertResources.Detail_BoundsDiffer, expected.Bounds, actual.Bounds);
         }
 
-        foreach (var subscripts in Subscripts(expected.Dimensions))
+        foreach (var subscripts in expected.Subscripts())
         {
             var left = expected[subscripts] ?? expected.ItemType.DefaultValue;
             var right = actual[subscripts] ?? actual.ItemType.DefaultValue;
@@ -160,68 +160,26 @@ internal sealed class AssertCallProvider(IExtensionRuntime runtime) : IExternalC
         return null;
     }
 
-    // every subscript of an array's elements, the last dimension's fastest, as an array is written row by row.
-    private static IEnumerable<int[]> Subscripts(ImmutableArray<VBArrayValue.VBArrayDimension> dimensions)
-    {
-        if (dimensions.Any(dimension => dimension.Length == 0))
-        {
-            yield break;
-        }
-
-        var subscripts = dimensions.Select(dimension => dimension.LowerBound).ToArray();
-        while (true)
-        {
-            yield return [.. subscripts];
-            var at = subscripts.Length - 1;
-            while (at >= 0 && subscripts[at] == dimensions[at].UpperBound)
-            {
-                subscripts[at] = dimensions[at].LowerBound;
-                at--;
-            }
-
-            if (at < 0)
-            {
-                yield break;
-            }
-
-            subscripts[at]++;
-        }
-    }
-
     // a comparison's answer: True or False, null for Null; or, for a comparison that raised an error, what the check says of it.
     private static (bool? Answer, string? Detail) Compared(RuntimeSemanticsEvaluationResult result, VBTypedValue left, VBTypedValue right)
         => result switch
         {
             { ErrorInfo: { } error } => (null, string.Format(AssertResources.Culture, AssertResources.Detail_NotComparable, Describe(left), Describe(right),
                 error.ErrorId, error.Description)),
-            { Result: var answer } => (Unwrapped(answer) is VBBooleanValue boolean ? (bool)boolean.Value : null, null),
+            { Result: var answer } => (answer?.Unwrapped is VBBooleanValue boolean ? (bool)boolean.Value : null, null),
         };
 
     // a value as a failed check names it: a String quoted, any other value with its type, in the invariant culture.
     private static string Describe(VBTypedValue? value)
-        => Unwrapped(value) switch
+        => value?.Unwrapped switch
         {
             null or VBEmptyValue => "Empty",
             VBNullValue => "Null",
             VBObjectValue held => held.IsNothing() ? "Nothing" : "Object",
-            VBArrayValue array => $"{array.ItemType.Name}{Bounds(array)}",
+            VBArrayValue array => $"{array.ItemType.Name}{array.Bounds}",
             VBStringValue text => $"\"{text.Value}\"",
             var other => other.ToRunValue() is { } run ? $"{run.Value} ({run.TypeName})" : other.TypeInfo.Name,
         };
-
-    private static string Bounds(VBArrayValue array)
-        => $"({string.Join(", ", array.Dimensions.Select(dimension => $"{dimension.LowerBound} To {dimension.UpperBound}"))})";
-
-    // the value a Variant holds, out of any Variant that holds it.
-    private static VBTypedValue? Unwrapped(VBTypedValue? value)
-    {
-        while (value is VBVariantValue variant)
-        {
-            value = variant.TypedValue;
-        }
-
-        return value;
-    }
 
     // a call's arguments, each as the type its parameter declares, which the caller Let-coerced it to: Condition a Boolean, Message a String, the values
     // Variants. A Message that was omitted is null.
@@ -262,7 +220,7 @@ internal sealed class AssertCallProvider(IExtensionRuntime runtime) : IExternalC
             }
 
             var value = declared.CreateValue(new ValueBindingHandle(argument));
-            return Unwrapped(value) is VBMissingValue ? null : value;
+            return value.Unwrapped is VBMissingValue ? null : value;
         }
     }
 }
