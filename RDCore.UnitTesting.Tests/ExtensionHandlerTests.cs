@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using RDCore.SDK.Client;
 using RDCore.SDK.Extensibility.Diagnostics;
 using RDCore.SDK.Model.AST.Declarations;
+using RDCore.SDK.Model.Diagnostics;
 using RDCore.SDK.Platform.Protocol;
 using RDCore.UnitTesting.Diagnostics;
 using RDCore.UnitTesting.Protocol;
@@ -23,7 +24,8 @@ public sealed class ExtensionHandlerTests
         var module = new TestModules()
             .Annotate(TestAnnotations.TestMethod).Procedure("Adds", MemberKind.Function)
             .Annotate(TestAnnotations.TestInitialize).Annotate(TestAnnotations.ExpectedError, Number(13)).Procedure("Setup");
-        var handler = new AnalyzerDiagnosticsHandler(UnitTestingExtensionApp.Diagnostics, UnitTestingExtensionApp.Analyzers,
+        var handler = new AnalyzerDiagnosticsHandler(DiagnosticFactory.DeclaredBy(typeof(UnitTestingExtensionApp).Assembly),
+            UnitTestingExtensionApp.ModuleAnalyzers,
             NullLogger<AnalyzerDiagnosticsHandler>.Instance);
 
         var payload = new DiagnoseDocumentPayload(TestModules.File, 1, module.Parse);
