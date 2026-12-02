@@ -28,14 +28,7 @@ internal sealed class TestVerb(IPlatformRequests requests) : ICliVerb
             arguments = arguments with { JUnitPath = Path.GetFullPath(path, run.WorkingFolder) };
         }
 
-        var projects = await WorkspaceTests.ReadAsync(requests, token);
-        return await new TestRunCommand(new RunProcedureSessions(requests)).RunAsync(arguments, projects, run.Out, token);
+        var projects = await WorkspaceModules.ReadAsync(requests, WorkspaceTests.Of, token);
+        return await new TestRunCommand(new PlatformTestSessions(requests)).RunAsync(arguments, projects, run.Out, token);
     }
-}
-
-// the extension's requests to the language server, over the connection the verb runs on.
-internal sealed class LanguageServerRequests(ILanguageServerFacade server) : IPlatformRequests
-{
-    public async Task<TResult> SendAsync<TParams, TResult>(TParams request, CancellationToken token) where TParams : IRequest<TResult>
-        => await server.SendRequest(request, token);
 }

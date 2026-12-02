@@ -17,16 +17,10 @@ internal sealed record class TestProject(Uri Uri, ImmutableArray<ModulePlan> Mod
     public ImmutableDictionary<string, Uri> ModuleUris { get; init; } = ImmutableDictionary<string, Uri>.Empty.WithComparers(StringComparer.OrdinalIgnoreCase);
 }
 
-// the tests of the workspace, as the language server gives its modules: each project's test modules, found as the diagnostics find them.
+// the tests of the workspace, as the language server gives its modules: each project's test modules, found as the diagnostics find them. The modules are
+// read with WorkspaceModules.ReadAsync, which finds the tests on a thread with the stack the platform's parse has: a syntax tree is as deep as its code nests.
 internal static class WorkspaceTests
 {
-    public static async Task<ImmutableArray<TestProject>> ReadAsync(IPlatformRequests requests, CancellationToken token)
-    {
-        var answer = await requests.SendAsync<WorkspaceModulesParams, PlatformJsonEnvelope>(new WorkspaceModulesParams(), token);
-        // a module's syntax tree is as deep as its code nests: it is read, and its tests found, on a thread with the stack the platform's parse has.
-        return LargeStackThread.Run(() => Of(answer.Unwrap<WorkspaceModulesPayload>()));
-    }
-
     public static ImmutableArray<TestProject> Of(WorkspaceModulesPayload workspace)
         => [.. workspace.Projects.Select(project => new TestProject(project.ProjectFile,
             [.. TestPlans.Of(project.Modules.SelectMany(module => TestDiscovery.Of(ModuleAnalyzerHost.ContextOf(module))))])
