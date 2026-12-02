@@ -48,8 +48,8 @@ internal sealed class AssertCallProvider(IExtensionRuntime runtime) : IExternalC
             "ISFALSE" => Check(!call.Condition, AssertResources.Detail_ConditionTrue),
             "ISNOTHING" => IsNothing(call.Value(0), expected: true),
             "ISNOTNOTHING" => IsNothing(call.Value(0), expected: false),
-            "AREEQUAL" => AreEqual(call.Variant(0), call.Variant(1), expected: true),
-            "ARENOTEQUAL" => AreEqual(call.Variant(0), call.Variant(1), expected: false),
+            "AREEQUAL" => AreEqual(call.Declared(0), call.Declared(1), expected: true),
+            "ARENOTEQUAL" => AreEqual(call.Declared(0), call.Declared(1), expected: false),
             "ARESAME" => AreSame(call.Value(0), call.Value(1), expected: true),
             "ARENOTSAME" => AreSame(call.Value(0), call.Value(1), expected: false),
             "SEQUENCEEQUALS" => SequenceEquals(call.Value(0), call.Value(1), expected: true),
@@ -240,8 +240,8 @@ internal sealed class AssertCallProvider(IExtensionRuntime runtime) : IExternalC
         // the value the argument's Variant holds.
         public VBTypedValue Value(int position) => call.Value(position) ?? VBEmptyValue.Empty;
 
-        // the argument as its Variant parameter is: AreEqual compares two Variants, as `=` does in the calling module.
-        public VBTypedValue Variant(int position) => new VBVariantValue(Value(position));
+        // the argument as its parameter declares it, a Variant: AreEqual compares two Variants, as `=` does in the calling module.
+        public VBTypedValue Declared(int position) => call.Declared(position) ?? VBEmptyValue.Empty;
 
         public string? Message
             => parameters.Select((parameter, index) => (parameter, index))
