@@ -1,5 +1,6 @@
+using RDCore.UnitTesting.Protocol;
+using RDCore.UnitTesting.Requests;
 using RDCore.UnitTesting.Running;
-using System.Collections.Immutable;
 using System.Globalization;
 
 namespace RDCore.UnitTesting.Reporting;
@@ -10,28 +11,19 @@ internal sealed class TestRunCommand(ITestRunSessions sessions)
 {
     public async Task<int> RunAsync(TestArguments arguments, IReadOnlyList<TestProject> projects, TextWriter output, CancellationToken token)
     {
-        var runner = new TestRunner(sessions);
-        var results = ImmutableArray.CreateBuilder<ModuleResult>();
-        foreach (var project in projects)
+        var counts = new TestRunSummary();
+        var runner = new TestRunner(sessions, async (_, _, test, _) =>
         {
-            foreach (var module in project.Modules)
-            {
-                var result = await runner.RunAsync(project.Uri, module, token);
-                foreach (var test in result.Tests)
-                {
-                    await output.WriteLineAsync(LineOf(test));
-                }
-
-                results.Add(result);
-            }
-        }
-
+            counts = TestProtocolRecords.Count(counts, test.Outcome);
+            await output.WriteLineAsync(LineOf(test));
+        });
+        var results = await runner.RunAsync(projects, token);
         if (arguments.JUnitPath is { } path)
         {
             JUnitReport.Write(results, path);
         }
 
-        var summary = TestSummary.Of(results);
+        var summary = TestSummary.Of(counts);
         await output.WriteLineAsync(summary.Line);
         return summary.ExitCode;
     }

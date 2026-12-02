@@ -38,11 +38,7 @@ public sealed class TestRunCommandTests
         StringAssert.Contains(lines[1], "MathTests.Divides");
         StringAssert.Contains(lines[1], "[MathTests:12]", "the line, counted from 1");
         StringAssert.Contains(lines[1], "expected 3, actual 4");
-        Assert.AreEqual(TestSummary.Of([new ModuleResult("MathTests", new Uri("file:///c:/tests/MathTests.bas"),
-        [
-            new TestRunResult("MathTests", "Adds", null, "Adds", null, TestOutcome.Passed),
-            new TestRunResult("MathTests", "Divides", null, "Divides", null, TestOutcome.Failed),
-        ])]).Line, lines[2]);
+        Assert.AreEqual(TestSummary.Of(new TestRunSummary { Passed = 1, Failed = 1 }).Line, lines[2]);
     }
 
     [TestMethod]

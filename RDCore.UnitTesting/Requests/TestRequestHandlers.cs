@@ -45,19 +45,12 @@ internal sealed class RunTestsHandler(IPlatformRequests requests, ITestResultSin
     {
         var projects = WorkspaceTests.Select(await WorkspaceTests.ReadAsync(requests, cancellationToken), request.Tests);
         var summary = new TestRunSummary { RunId = request.RunId };
-        foreach (var project in projects)
+        var runner = new TestRunner(new RunProcedureSessions(requests), async (project, module, result, token) =>
         {
-            foreach (var module in project.Modules)
-            {
-                var runner = new TestRunner(new RunProcedureSessions(requests), async (result, token) =>
-                {
-                    summary = TestProtocolRecords.Count(summary, result.Outcome);
-                    await results.SendAsync(TestProtocolRecords.ResultOf(request.RunId, project, module, result), token);
-                });
-                await runner.RunAsync(project.Uri, module, cancellationToken);
-            }
-        }
-
+            summary = TestProtocolRecords.Count(summary, result.Outcome);
+            await results.SendAsync(TestProtocolRecords.ResultOf(request.RunId, project, module, result), token);
+        });
+        await runner.RunAsync(projects, cancellationToken);
         return summary;
     }
 }

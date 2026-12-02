@@ -40,7 +40,7 @@ public sealed class TestRunnerTests
         => TestPlans.Of(TestDiscovery.Read(TestModules.File, "MathTests", module.Parse) ?? throw new AssertFailedException("no test module was read"));
 
     private static async Task<TestRunResult[]> RunAsync(ScriptedSessions sessions, TestModules module)
-        => [.. (await new TestRunner(sessions).RunAsync(Project, PlanOf(module), CancellationToken.None)).Tests];
+        => [.. (await new TestRunner(sessions).RunAsync([new TestProject(Project, [PlanOf(module)])], CancellationToken.None)).Single().Tests];
 
     [TestMethod]
     public async Task TheModule_IsInitializedOnce_AndEachTestRunsBetweenTheTestSetupAndCleanup_ThenTheModuleIsCleanedUpOnce()
@@ -244,7 +244,7 @@ public sealed class TestRunnerTests
     {
         var sessions = new ScriptedSessions();
 
-        await new TestRunner(sessions).RunAsync(Project, [PlanOf(Module("First")), PlanOf(Module("Second"))], CancellationToken.None);
+        await new TestRunner(sessions).RunAsync([new TestProject(Project, [PlanOf(Module("First")), PlanOf(Module("Second"))])], CancellationToken.None);
 
         Assert.AreEqual(2, sessions.Opened);
         Assert.AreEqual(2, sessions.Closed);

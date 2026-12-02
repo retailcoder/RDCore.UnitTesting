@@ -84,14 +84,15 @@ public sealed class ReportTests
     [TestMethod]
     public void TheSummaryLine_CountsFailedRunsAsFailed_AndIgnoredOrInconclusiveOnesAsSkipped()
     {
-        Assert.AreEqual("Passed: 1, Failed: 2, Skipped: 2", TestSummary.Of(Run).Line);
+        Assert.AreEqual("Passed: 1, Failed: 2, Skipped: 2", TestSummary.Of(new TestRunSummary { Passed = 1, Failed = 2, Ignored = 1, Inconclusive = 1 }).Line);
     }
 
     [TestMethod]
     public void TheExitCode_IsOneWhenARunFailed_AndZeroOtherwise()
     {
-        Assert.AreEqual(TestSummary.TestsFailed, TestSummary.Of(Run).ExitCode);
-        Assert.AreEqual(TestSummary.Success, TestSummary.Of([Run[1]]).ExitCode, "an ignored or an inconclusive test fails nothing");
+        Assert.AreEqual(TestSummary.TestsFailed, TestSummary.Of(new TestRunSummary { Passed = 1, Failed = 1 }).ExitCode);
+        Assert.AreEqual(TestSummary.Success, TestSummary.Of(new TestRunSummary { Ignored = 1, Inconclusive = 1 }).ExitCode,
+            "an ignored or an inconclusive test fails nothing");
     }
 
     // legacy Rubberduck's Assert, whose members and parameters a ported test module calls as they are.
