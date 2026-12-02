@@ -9,6 +9,7 @@
        references nothing but the SDK, so nothing of the extension's server is loaded into the host. -->
   <ItemGroup>
     <PackageReference Include="RDCore.SDK" Version="$(RDCoreSdkVersion)" />
+    <InternalsVisibleTo Include="RDCore.UnitTesting" />
     <InternalsVisibleTo Include="RDCore.UnitTesting.Tests" />
   </ItemGroup>
 

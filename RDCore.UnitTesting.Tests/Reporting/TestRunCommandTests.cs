@@ -2,6 +2,7 @@ using RDCore.SDK.Platform.Protocol;
 using RDCore.UnitTesting.Protocol;
 using RDCore.UnitTesting.Reporting;
 using RDCore.UnitTesting.Running;
+using RDCore.UnitTesting.Runtime;
 using RDCore.UnitTesting.Tests.Running;
 using System.Xml.Linq;
 using static RDCore.UnitTesting.Tests.Running.ScriptedSessions;
@@ -24,7 +25,7 @@ public sealed class TestRunCommandTests
     [TestMethod]
     public async Task EachRun_IsALineOfItsOutcomeAndName_WhereAndWhyItFailed_AndTheSummaryLineIsLast()
     {
-        var sessions = new ScriptedSessions().Answer("Divides", Completed(Report(TestReportKinds.Failed, "expected 3, actual 4", line: 11)));
+        var sessions = new ScriptedSessions().Answer("Divides", Completed(Report(AssertReports.Failed,"expected 3, actual 4", line: 11)));
         using var output = new StringWriter();
 
         var exit = await new TestRunCommand(sessions).RunAsync(new TestArguments("c:/tests", null), [Project("Adds", "Divides")], output,

@@ -11,6 +11,7 @@ using RDCore.SDK.Model.Values.Runtime;
 using RDCore.SDK.Runtime.Abstract.Execution;
 using RDCore.SDK.Runtime.Shared;
 using System.Collections.Immutable;
+using static RDCore.UnitTesting.Runtime.AssertReports;
 
 namespace RDCore.UnitTesting.Runtime;
 
@@ -27,10 +28,6 @@ internal sealed class AssertCallProvider(IExtensionRuntime runtime) : IExternalC
     // the key the library reader stamps on a procedure of the module: RDTest.Assert.<procedure>/method.
     private const string Prefix = "RDTest.Assert.";
     private const string Suffix = "/method";
-
-    private const string Passed = "Passed";
-    private const string Failed = "Failed";
-    private const string Inconclusive = "Inconclusive";
 
     private static readonly ImmutableHashSet<string> Procedures = ImmutableHashSet.Create(StringComparer.OrdinalIgnoreCase,
         "IsTrue", "IsFalse", "IsNothing", "IsNotNothing", "AreEqual", "AreNotEqual", "AreSame", "AreNotSame", "SequenceEquals", "NotSequenceEquals", "Fail",

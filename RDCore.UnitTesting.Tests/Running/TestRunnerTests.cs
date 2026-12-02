@@ -2,10 +2,12 @@ using RDCore.SDK.Model.AST;
 using RDCore.SDK.Model.AST.Abstract;
 using RDCore.SDK.Model.AST.Expressions;
 using RDCore.SDK.Model.Source;
+using RDCore.SDK.Platform.Components;
 using RDCore.SDK.Platform.Protocol;
 using RDCore.UnitTesting.Discovery;
 using RDCore.UnitTesting.Protocol;
 using RDCore.UnitTesting.Running;
+using RDCore.UnitTesting.Runtime;
 using static RDCore.UnitTesting.Tests.Running.ScriptedSessions;
 using static RDCore.UnitTesting.Tests.TestModules;
 
@@ -164,9 +166,9 @@ public sealed class TestRunnerTests
     {
         var module = Module("Checks").Annotate(TestAnnotations.TestMethod).Annotate(TestAnnotations.ExpectedError, Number(13)).Procedure("Raises");
         var sessions = new ScriptedSessions()
-            .Answer("Checks", Completed(Report(TestReportKinds.Passed), Report(TestReportKinds.Failed, "1 <> 2", line: 9),
-                Report(TestReportKinds.Failed, "later")))
-            .Answer("Raises", Error(13, reports: [Report(TestReportKinds.Failed, "before the error")]));
+            .Answer("Checks", Completed(Report(AssertReports.Passed), Report(AssertReports.Failed, "1 <> 2", line: 9),
+                Report(AssertReports.Failed, "later")))
+            .Answer("Raises", Error(13, reports: [Report(AssertReports.Failed, "before the error")]));
 
         var results = await RunAsync(sessions, module);
 
@@ -178,8 +180,8 @@ public sealed class TestRunnerTests
     }
 
     [TestMethod]
-    [DataRow(TestReportKinds.Inconclusive, nameof(TestOutcome.Inconclusive))]
-    [DataRow(TestReportKinds.Passed, nameof(TestOutcome.Passed))]
+    [DataRow(AssertReports.Inconclusive, nameof(TestOutcome.Inconclusive))]
+    [DataRow(AssertReports.Passed, nameof(TestOutcome.Passed))]
     public async Task ATestWithNoFailedAssert_IsWhatItsAssertsSay(string kind, string expected)
     {
         var outcome = Enum.Parse<TestOutcome>(expected);
@@ -257,10 +259,10 @@ public sealed class TestRunnerTests
     [DataRow("First")]
     public async Task AProjectThatDoesNotLoad_FailsTheTest_WithTheHostsReasons(string refused)
     {
-        var notLoaded = new TestExecution(new ExecuteResult
+        var notLoaded = new HostRunSessionExecuteResult
         {
             Outcome = ExecutionOutcome.SyntaxError, Diagnostics = ["Method or data member not found: Setup", "Variable not defined: total"],
-        }, [], false);
+        };
         var sessions = new ScriptedSessions().Answer(refused, notLoaded);
 
         var test = (await RunAsync(sessions, Module("First"))).Single();
