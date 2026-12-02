@@ -93,6 +93,10 @@ internal sealed class TestModules
 
     public static Func<SourceLocation, SyntaxNode> OnErrorResumeNext => location => new OnErrorResumeStatementNode(Next(), location);
 
+    // an If block on the statement's line, whose body is that statement.
+    public static Func<SourceLocation, SyntaxNode> InAnIfBlock(Func<SourceLocation, SyntaxNode> statement)
+        => location => new IfBlockStatementNode(Next(), location, (ExpressionNode)Name("Ready"), new StatementBlock([statement(location)]), [], null);
+
     public static SyntaxNode Negative(int value) => new VBUnaryOperatorExpressionNode("-", Next(), Lines(0, 0), [Number(value)]);
 
     // the analyzer's findings, each as its code and the line it is reported at.

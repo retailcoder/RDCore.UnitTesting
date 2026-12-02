@@ -44,7 +44,7 @@ internal sealed partial class ExpectedErrorAnalyzer : IModuleAnalyzer
 
             if (procedure.IsTest)
             {
-                foreach (var handler in Descendants(procedure.Procedure).Where(Handles))
+                foreach (var handler in procedure.Procedure.Descendants().Where(Handles))
                 {
                     yield return new AnalyzerFinding(TestDiagnostics.ExpectedErrorHandled, handler.SourceLocation.Range, DiagnosticSeverity.Hint,
                         AnalyzerMessages.Format(UnitTestingResources.ExpectedErrorHandled_Message, procedure.Procedure.Name));
@@ -81,9 +81,6 @@ internal sealed partial class ExpectedErrorAnalyzer : IModuleAnalyzer
         VBUnaryOperatorExpressionNode { Token: "-", Children: [LiteralExpressionNode { StaticValue: VBNumericTypedValue one }] } => one.AsDouble is 1,
         _ => false,
     };
-
-    private static IEnumerable<SyntaxNode> Descendants(SyntaxNode node)
-        => node.Children.IsDefault ? [] : node.Children.SelectMany(child => Descendants(child).Prepend(child));
 
     [GeneratedRegex("^(?<prefix>[A-Za-z]{3})(?<digits>[0-9]+)$")]
     private static partial Regex CodeShape();
