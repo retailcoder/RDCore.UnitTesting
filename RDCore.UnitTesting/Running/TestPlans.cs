@@ -1,3 +1,4 @@
+using RDCore.SDK.Extensibility.Diagnostics;
 using RDCore.SDK.Model.AST.Abstract;
 using RDCore.SDK.Model.AST.Expressions;
 using RDCore.SDK.Model.Source;
@@ -7,8 +8,6 @@ using RDCore.SDK.Platform.Protocol;
 using RDCore.UnitTesting.Discovery;
 using RDCore.UnitTesting.Protocol;
 using System.Collections.Immutable;
-using System.Globalization;
-using System.Text.RegularExpressions;
 
 namespace RDCore.UnitTesting.Running;
 
@@ -32,7 +31,7 @@ internal sealed record class TestRow(int? Row, string DisplayName, ImmutableArra
 // alone, such as a constant of the project. Text is the argument as it is written.
 internal sealed record class ExpectedError(int? Number, string Text);
 
-internal static partial class TestPlans
+internal static class TestPlans
 {
     // vbObjectError, the base of the errors a project raises itself (MS-VBAL §6.1.2.4.1.7).
     private const int VbObjectError = -2147221504;
@@ -67,7 +66,7 @@ internal static partial class TestPlans
     private static TestRow RowOf(string test, int index, AnnotationTriviaNode row)
     {
         var values = row.Children.Select(ValueOf).ToArray();
-        var display = $"{test}({string.Join(", ", values.Select(value => value is null ? "?" : Spell(value)))})";
+        var display = $"{test}({string.Join(", ", row.Children.Select(Written))})";
         return values.Any(value => value is null)
             ? new TestRow(index, display, [], UnitTestingResources.Run_RowValueNotALiteral)
             : new TestRow(index, display, [.. values!]);
@@ -82,18 +81,9 @@ internal static partial class TestPlans
         _ => null,
     };
 
-    // how a report shows a row's value, as RD-VBA code writes it.
-    private static string Spell(RunValue value) => value.TypeName switch
-    {
-        "String" => $"\"{value.Value?.Replace("\"", "\"\"", StringComparison.Ordinal)}\"",
-        "Date" => $"#{value.Value}#",
-        "Empty" or "Null" => value.TypeName,
-        _ => value.Value ?? value.TypeName,
-    };
-
     private static ExpectedError ExpectedOf(AnnotationTriviaNode annotation)
     {
-        var text = string.Join(" ", annotation.Children.Select(Spell));
+        var text = string.Join(" ", annotation.Children.Select(Written));
         return new ExpectedError(annotation.Children is [ExpressionNode argument] ? NumberOf(argument) : null, text);
     }
 
@@ -106,8 +96,8 @@ internal static partial class TestPlans
             LiteralExpressionNode { StaticValue: VBNumericTypedValue number } => number.AsDouble,
             SimpleNameExpressionNode { IdentifierName: var name } when string.Equals(name, "vbObjectError", StringComparison.OrdinalIgnoreCase)
                 => VbObjectError,
-            SimpleNameExpressionNode { IdentifierName: var name } when RuntimeErrorCode().Match(name) is { Success: true } code
-                => int.Parse(code.Groups["digits"].Value, CultureInfo.InvariantCulture),
+            SimpleNameExpressionNode { IdentifierName: var name } when RDCoreDiagnosticCode.TryParse(name.ToUpperInvariant(), out var code)
+                && code.Prefix == RDCoreDiagnosticCode.RuntimePrefix => code.Number,
             VBUnaryOperatorExpressionNode { Token: "-", Children: [ExpressionNode operand] } => -Of(operand),
             VBBinaryOperatorExpressionNode { Token: "+" } sum => Of(sum.Left) + Of(sum.Right),
             VBBinaryOperatorExpressionNode { Token: "-" } difference => Of(difference.Left) - Of(difference.Right),
@@ -117,16 +107,6 @@ internal static partial class TestPlans
         return Of(argument) is { } number && number == Math.Floor(number) && number is >= int.MinValue and <= int.MaxValue ? (int)number : null;
     }
 
-    // an argument as the annotation writes it, for a report that names it.
-    private static string Spell(SyntaxNode argument) => argument switch
-    {
-        LiteralExpressionNode literal => literal.Spelling ?? (literal.StaticValue.ToRunValue() is { } value ? Spell(value) : "?"),
-        SimpleNameExpressionNode name => name.IdentifierName,
-        VBUnaryOperatorExpressionNode { Token: var token, Children: [var operand] } => token + Spell(operand),
-        VBBinaryOperatorExpressionNode binary => $"{Spell(binary.Left)} {binary.Token} {Spell(binary.Right)}",
-        _ => "?",
-    };
-
-    [GeneratedRegex("^VBR(?<digits>[0-9]{5})$", RegexOptions.IgnoreCase)]
-    private static partial Regex RuntimeErrorCode();
+    // an annotation's argument as the code writes it, for a report that names it.
+    private static string Written(SyntaxNode argument) => argument is ExpressionNode expression ? ExpressionWriter.Write(expression) ?? "?" : "?";
 }
