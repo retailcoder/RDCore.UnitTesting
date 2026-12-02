@@ -9,6 +9,7 @@ using RDCore.SDK.Model.Values.Bindings;
 using RDCore.SDK.Model.Values.Intrinsic;
 using RDCore.SDK.Model.Values.Runtime;
 using RDCore.SDK.Runtime.Abstract.Execution;
+using RDCore.SDK.Runtime.Libraries;
 using RDCore.SDK.Runtime.Shared;
 using System.Collections.Immutable;
 
@@ -24,9 +25,8 @@ namespace RDCore.UnitTesting.Runtime;
 //  - Fail, Inconclusive and Succeed report their outcome alone.
 internal sealed class AssertCallProvider(IExtensionRuntime runtime) : IExternalCallProvider
 {
-    // the key the library reader stamps on a procedure of the module: RDTest.Assert.<procedure>/method.
-    private const string Prefix = "RDTest.Assert.";
-    private const string Suffix = "/method";
+    private const string Library = "RDTest";
+    private const string Module = "Assert";
 
     private const string Passed = "Passed";
     private const string Failed = "Failed";
@@ -41,15 +41,15 @@ internal sealed class AssertCallProvider(IExtensionRuntime runtime) : IExternalC
     public RuntimeSemanticsEvaluationResult Dispatch(ExternalCallRequest request, IRuntimeSymbolResolver resolver)
     {
         var procedure = ProcedureOf(request)!;
-        var call = Call.Of(request, resolver);
+        var call = Call.Of(request, resolver, runtime);
         var outcome = procedure.ToUpperInvariant() switch
         {
             "ISTRUE" => Check(call.Condition, AssertResources.Detail_ConditionFalse),
             "ISFALSE" => Check(!call.Condition, AssertResources.Detail_ConditionTrue),
             "ISNOTHING" => IsNothing(call.Value(0), expected: true),
             "ISNOTNOTHING" => IsNothing(call.Value(0), expected: false),
-            "AREEQUAL" => AreEqual(call.Value(0), call.Value(1), expected: true),
-            "ARENOTEQUAL" => AreEqual(call.Value(0), call.Value(1), expected: false),
+            "AREEQUAL" => AreEqual(call.Variant(0), call.Variant(1), expected: true),
+            "ARENOTEQUAL" => AreEqual(call.Variant(0), call.Variant(1), expected: false),
             "ARESAME" => AreSame(call.Value(0), call.Value(1), expected: true),
             "ARENOTSAME" => AreSame(call.Value(0), call.Value(1), expected: false),
             "SEQUENCEEQUALS" => SequenceEquals(call.Value(0), call.Value(1), expected: true),
@@ -69,10 +69,10 @@ internal sealed class AssertCallProvider(IExtensionRuntime runtime) : IExternalC
 
     // the procedure of the module a call is made to; null for a call of anything else.
     private static string? ProcedureOf(ExternalCallRequest request)
-        => request.Member.GetProperty(SymbolProperties.ExternalTarget) is { } target
-            && target.StartsWith(Prefix, StringComparison.OrdinalIgnoreCase) && target.EndsWith(Suffix, StringComparison.Ordinal)
-            && target[Prefix.Length..^Suffix.Length] is var name && Procedures.Contains(name)
-            ? name
+        => LibrarySymbolReader.TryParseExternalTarget(request.Member.GetProperty(SymbolProperties.ExternalTarget), out var target)
+            && target!.Is(Library) && string.Equals(target.Owner, Module, StringComparison.OrdinalIgnoreCase) && target.Kind is ExternalTargetKind.Method
+            && Procedures.Contains(target.Member)
+            ? target.Member
             : null;
 
     // what the runner is told: what the test's author wrote, and what the check found when it found something.
@@ -223,46 +223,31 @@ internal sealed class AssertCallProvider(IExtensionRuntime runtime) : IExternalC
         return value;
     }
 
-    // a call's arguments, each as the type its parameter declares, which the caller Let-coerced it to: Condition a Boolean, Message a String, the values
-    // Variants. A Message that was omitted is null.
-    private sealed class Call(ImmutableArray<VBParameterSymbol> parameters, VBTypedValue?[] arguments)
+    // a call's arguments, as their parameters declare them (ExtensionCall): Condition a Boolean, Message a String, the values Variants. A Message that was
+    // omitted is null, and an omitted value is Empty.
+    private sealed class Call(ExtensionCall call, ImmutableArray<VBParameterSymbol> parameters)
     {
-        public static Call Of(ExternalCallRequest request, IRuntimeSymbolResolver resolver)
-        {
-            var parameters = request.Member switch
+        public static Call Of(ExternalCallRequest request, IRuntimeSymbolResolver resolver, IExtensionRuntime runtime)
+            => new(new ExtensionCall(request, resolver, runtime), request.Member switch
             {
                 VBProcedureMemberSymbol procedure => procedure.Parameters,
                 VBReturningMemberSymbol returning => returning.Parameters,
                 _ => [],
-            };
-
-            var arguments = request.Arguments
-                .Select((argument, index) => index < parameters.Length ? Read(argument, parameters[index].ResolvedType, resolver) : null)
-                .ToArray();
-            return new Call(parameters, arguments);
-        }
+            });
 
         public bool Condition => Value(0) is VBBooleanValue condition && (bool)condition.Value;
 
-        public VBTypedValue Value(int index) => index < arguments.Length && arguments[index] is { } value ? value : VBEmptyValue.Empty;
+        // the value the argument's Variant holds.
+        public VBTypedValue Value(int position) => call.Value(position) ?? VBEmptyValue.Empty;
+
+        // the argument as its Variant parameter is: AreEqual compares two Variants, as `=` does in the calling module.
+        public VBTypedValue Variant(int position) => new VBVariantValue(Value(position));
 
         public string? Message
             => parameters.Select((parameter, index) => (parameter, index))
                 .FirstOrDefault(each => each.parameter.Name.Equals("Message", StringComparison.OrdinalIgnoreCase)) is { parameter: not null } message
-                && Value(message.index) is VBStringValue text
+                && call.Value(message.index) is VBStringValue text
                     ? text.Value
                     : null;
-
-        // MS-VBAL §5.3.1.11: an argument passed by reference is the variable; a Missing argument is an omitted one.
-        private static VBTypedValue? Read(IRuntimeValue argument, VBType declared, IRuntimeSymbolResolver resolver)
-        {
-            while (argument is VBRuntimeReference reference && resolver.TryRead(reference, declared, out var cell))
-            {
-                argument = cell.Value;
-            }
-
-            var value = declared.CreateValue(new ValueBindingHandle(argument));
-            return Unwrapped(value) is VBMissingValue ? null : value;
-        }
     }
 }
