@@ -12,21 +12,25 @@ namespace RDCore.UnitTesting.Running;
 //  - an error ends only its test: the runner is the test's caller, records the outcome, runs the cleanup and goes on with the module's state as
 //    the test left it. A run that reset the session (an End statement) has the module initialized again before the next test;
 //  - a test whose module failed to initialize does not run, and fails naming the procedure that failed.
-// A cancel ends the whole run. Each result is given to onResult as its run ends, before the next test runs.
-internal sealed class TestRunner(ITestRunSessions sessions, Func<TestRunResult, CancellationToken, Task>? onResult = null)
+// A cancel ends the whole run. Each result is given to onResult, with its project and module, as its run ends, before the next test runs.
+internal sealed class TestRunner(ITestRunSessions sessions, Func<TestProject, ModulePlan, TestRunResult, CancellationToken, Task>? onResult = null)
 {
-    public async Task<ImmutableArray<ModuleResult>> RunAsync(Uri project, IEnumerable<ModulePlan> modules, CancellationToken token)
+    // each project's test modules, in order: rdc test and the protocol's run request both run their tests here.
+    public async Task<ImmutableArray<ModuleResult>> RunAsync(IEnumerable<TestProject> projects, CancellationToken token)
     {
         var results = ImmutableArray.CreateBuilder<ModuleResult>();
-        foreach (var module in modules)
+        foreach (var project in projects)
         {
-            results.Add(await RunAsync(project, module, token));
+            foreach (var module in project.Modules)
+            {
+                results.Add(await RunAsync(project, module, token));
+            }
         }
 
         return results.ToImmutable();
     }
 
-    public async Task<ModuleResult> RunAsync(Uri project, ModulePlan module, CancellationToken token)
+    private async Task<ModuleResult> RunAsync(TestProject project, ModulePlan module, CancellationToken token)
     {
         var results = ImmutableArray.CreateBuilder<TestRunResult>();
         async Task AddAsync(TestRunResult result)
@@ -34,11 +38,11 @@ internal sealed class TestRunner(ITestRunSessions sessions, Func<TestRunResult, 
             results.Add(result);
             if (onResult is not null)
             {
-                await onResult(result, token);
+                await onResult(project, module, result, token);
             }
         }
 
-        await using var session = await sessions.OpenAsync(project, token);
+        await using var session = await sessions.OpenAsync(project.Uri, token);
         var initialized = await InitializeAsync(session, module, token);
         foreach (var test in module.Tests)
         {

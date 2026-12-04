@@ -19,6 +19,10 @@ public sealed class PlatformTestSessionsTests
         => new("MathTests", new Uri("file:///c:/tests/MathTests.bas"), [], [], [], [],
             [.. tests.Select(test => new TestPlan(test, null, false, [new TestRow(null, test, [new RunValue("Long", "42")])], null))]);
 
+    // the module's run, the one test module of the project.
+    private static async Task<ModuleResult> RunAsync(RecordingPlatform server, ModulePlan module, CancellationToken token)
+        => (await new TestRunner(new PlatformTestSessions(server)).RunAsync([new TestProject(Project, [module])], token)).Single();
+
     private static string Describe(object request) => request switch
     {
         RunOpenParams open => $"open {open.ProjectUri}",
@@ -32,7 +36,7 @@ public sealed class PlatformTestSessionsTests
     {
         var server = new RecordingPlatform();
 
-        await new TestRunner(new PlatformTestSessions(server)).RunAsync(Project, Module("Adds"), CancellationToken.None);
+        await RunAsync(server, Module("Adds"), CancellationToken.None);
 
         CollectionAssert.AreEqual(new[]
         {
@@ -58,7 +62,7 @@ public sealed class PlatformTestSessionsTests
             },
         };
 
-        var test = (await new TestRunner(new PlatformTestSessions(server)).RunAsync(Project, Module("Adds"), CancellationToken.None)).Tests.Single();
+        var test = (await RunAsync(server, Module("Adds"), CancellationToken.None)).Tests.Single();
 
         Assert.AreEqual((TestOutcome.Failed, FailureKind.Assert, "expected 3, actual 4", 11), (test.Outcome, test.Failure, test.Message, test.Line));
     }
@@ -75,7 +79,7 @@ public sealed class PlatformTestSessionsTests
         };
         var module = Module("Ends", "After") with { ModuleInitialize = ["ModuleInitialize"] };
 
-        await new TestRunner(new PlatformTestSessions(server)).RunAsync(Project, module, CancellationToken.None);
+        await RunAsync(server, module, CancellationToken.None);
 
         CollectionAssert.AreEqual(new[] { "ModuleInitialize", "Ends", "ModuleInitialize", "After" },
             server.Sent.OfType<RunExecuteParams>().Select(execute => execute.EntryPoint).ToArray(), "the module is initialized again after the reset");
@@ -96,7 +100,7 @@ public sealed class PlatformTestSessionsTests
         };
 
         await Assert.ThrowsAsync<OperationCanceledException>(
-            () => new TestRunner(new PlatformTestSessions(server)).RunAsync(Project, Module("Adds"), cancel.Token));
+            () => RunAsync(server, Module("Adds"), cancel.Token));
 
         Assert.AreEqual("close s1", Describe(server.Sent.Last()));
     }
