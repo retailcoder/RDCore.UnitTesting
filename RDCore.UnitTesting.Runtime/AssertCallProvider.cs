@@ -179,7 +179,7 @@ internal sealed class AssertCallProvider(IExtensionRuntime runtime) : IExternalC
         };
 
     // a call's arguments, as their parameters declare them (ExtensionCall): Condition a Boolean, Message a String, the values Variants. A Message that was
-    // omitted is null, and an omitted value is Empty.
+    // omitted is null, and a value at a position the member has no parameter at is Empty.
     private sealed class Call(ExtensionCall call, ImmutableArray<VBParameterSymbol> parameters)
     {
         public static Call Of(ExternalCallRequest request, IRuntimeSymbolResolver resolver, IExtensionRuntime runtime)
