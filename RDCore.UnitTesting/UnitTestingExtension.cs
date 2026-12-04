@@ -49,8 +49,8 @@ internal sealed class UnitTestingExtensionApp(
     protected override void ConfigureServices(IServiceCollection services)
     {
         services.AddSingleton<ICoreDiagnosticsFactory>(Diagnostics);
-        // what `rdc test` and the test protocol's requests send the language server, over the connection's facade; a run's results go the same way.
-        services.AddScoped<IPlatformRequests, LanguageServerRequests>();
+        // a run's results go to the client over the connection's facade, as the requests to the language server do (IPlatformRequests, which the SDK's
+        // server app registers for an extension).
         services.AddScoped<ITestResultSink, LanguageServerResults>();
         foreach (var analyzer in Analyzers)
         {

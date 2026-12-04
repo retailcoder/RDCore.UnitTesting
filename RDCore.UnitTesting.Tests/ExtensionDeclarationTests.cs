@@ -29,6 +29,18 @@ public sealed class ExtensionDeclarationTests
         Assert.AreEqual("https://rubberduck-vba.github.io/RDCore.UnitTesting/diagnostics", prefix.HelpBaseUri);
     }
 
+    // the test protocol, as the language server reads it from the manifest: a client's discover and run requests come here, and each result goes back.
+    [TestMethod]
+    public void TheAssembly_DeclaresTheTestProtocol_WhichTheLanguageServerRelays()
+    {
+        var protocol = ProvidedClientRequests.Reflect(Extension).Single();
+
+        Assert.AreEqual(TestRequests.Prefix, protocol.Prefix);
+        CollectionAssert.AreEquivalent(new[] { TestRequests.Discover, TestRequests.Run }, protocol.Requests.ToArray());
+        CollectionAssert.AreEquivalent(new[] { TestRequests.Result }, protocol.Notifications.ToArray());
+        Assert.IsNull(protocol.Refusal(), "a protocol the language server relays");
+    }
+
     [TestMethod]
     public void TheAssembly_DeclaresTheTestAnnotations_EachWellFormed()
     {

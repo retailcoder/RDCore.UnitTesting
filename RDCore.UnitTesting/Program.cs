@@ -32,6 +32,9 @@ using RDCore.UnitTesting.Runtime;
 [assembly: ProvidesCorePlatformClientCapability<CliCommand>]
 [assembly: UsesPlatformService<WorkspaceModules>]
 
+// the test protocol: a client finds and runs the workspace's tests through the language server, which relays the requests here and each result back.
+[assembly: ProvidesClientRequests(TestRequests.Prefix, Requests = [TestRequests.Discover, TestRequests.Run], Notifications = [TestRequests.Result])]
+
 // the platform starts the extension with the pipe it names; started otherwise, it has nothing to do.
 if (!SdkCommandLine.IsServerLaunch(args))
 {

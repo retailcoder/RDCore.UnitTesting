@@ -11,7 +11,7 @@ namespace RDCore.UnitTesting.Tests.Running;
 /// once the module ran, whatever happened. The language server is a fake that records what it is sent.
 /// </summary>
 [TestClass]
-public sealed class RunProcedureSessionsTests
+public sealed class PlatformTestSessionsTests
 {
     private static readonly Uri Project = new("file:///c:/tests/Tests.rdproj");
 
@@ -32,7 +32,7 @@ public sealed class RunProcedureSessionsTests
     {
         var server = new RecordingPlatform();
 
-        await new TestRunner(new RunProcedureSessions(server)).RunAsync(Project, Module("Adds"), CancellationToken.None);
+        await new TestRunner(new PlatformTestSessions(server)).RunAsync(Project, Module("Adds"), CancellationToken.None);
 
         CollectionAssert.AreEqual(new[]
         {
@@ -58,7 +58,7 @@ public sealed class RunProcedureSessionsTests
             },
         };
 
-        var test = (await new TestRunner(new RunProcedureSessions(server)).RunAsync(Project, Module("Adds"), CancellationToken.None)).Tests.Single();
+        var test = (await new TestRunner(new PlatformTestSessions(server)).RunAsync(Project, Module("Adds"), CancellationToken.None)).Tests.Single();
 
         Assert.AreEqual((TestOutcome.Failed, FailureKind.Assert, "expected 3, actual 4", 11), (test.Outcome, test.Failure, test.Message, test.Line));
     }
@@ -75,7 +75,7 @@ public sealed class RunProcedureSessionsTests
         };
         var module = Module("Ends", "After") with { ModuleInitialize = ["ModuleInitialize"] };
 
-        await new TestRunner(new RunProcedureSessions(server)).RunAsync(Project, module, CancellationToken.None);
+        await new TestRunner(new PlatformTestSessions(server)).RunAsync(Project, module, CancellationToken.None);
 
         CollectionAssert.AreEqual(new[] { "ModuleInitialize", "Ends", "ModuleInitialize", "After" },
             server.Sent.OfType<RunExecuteParams>().Select(execute => execute.EntryPoint).ToArray(), "the module is initialized again after the reset");
@@ -96,7 +96,7 @@ public sealed class RunProcedureSessionsTests
         };
 
         await Assert.ThrowsAsync<OperationCanceledException>(
-            () => new TestRunner(new RunProcedureSessions(server)).RunAsync(Project, Module("Adds"), cancel.Token));
+            () => new TestRunner(new PlatformTestSessions(server)).RunAsync(Project, Module("Adds"), cancel.Token));
 
         Assert.AreEqual("close s1", Describe(server.Sent.Last()));
     }
