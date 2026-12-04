@@ -1,5 +1,6 @@
 using RDCore.SDK.Model.AST.Abstract;
 using RDCore.SDK.Model.AST.Expressions;
+using RDCore.SDK.Model.Errors;
 using RDCore.SDK.Model.Source;
 using RDCore.SDK.Model.Values;
 using RDCore.SDK.Model.Values.Abstract;
@@ -34,9 +35,6 @@ internal sealed record class ExpectedError(int? Number, string Text);
 
 internal static partial class TestPlans
 {
-    // vbObjectError, the base of the errors a project raises itself (MS-VBAL §6.1.2.4.1.7).
-    private const int VbObjectError = -2147221504;
-
     // the run of each test module of the discovered modules: a module with tests that '@TestModule does not mark is not one (RDT00004 reports it).
     public static IEnumerable<ModulePlan> Of(IEnumerable<DiscoveredModule> modules)
         => modules.Where(module => module.IsTestModule && module.Tests.Any()).Select(Of);
@@ -105,7 +103,7 @@ internal static partial class TestPlans
         {
             LiteralExpressionNode { StaticValue: VBNumericTypedValue number } => number.AsDouble,
             SimpleNameExpressionNode { IdentifierName: var name } when string.Equals(name, "vbObjectError", StringComparison.OrdinalIgnoreCase)
-                => VbObjectError,
+                => VBApplicationErrorInfo.VbObjectError,
             SimpleNameExpressionNode { IdentifierName: var name } when RuntimeErrorCode().Match(name) is { Success: true } code
                 => int.Parse(code.Groups["digits"].Value, CultureInfo.InvariantCulture),
             VBUnaryOperatorExpressionNode { Token: "-", Children: [ExpressionNode operand] } => -Of(operand),
