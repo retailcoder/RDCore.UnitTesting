@@ -70,7 +70,7 @@ internal sealed class AssertCallProvider(IExtensionRuntime runtime) : IExternalC
     // the procedure of the module a call is made to; null for a call of anything else.
     private static string? ProcedureOf(ExternalCallRequest request)
         => LibrarySymbolReader.TryParseExternalTarget(request.Member.GetProperty(SymbolProperties.ExternalTarget), out var target)
-            && target!.Is(Library) && string.Equals(target.Owner, Module, StringComparison.OrdinalIgnoreCase) && target.Kind is ExternalTargetKind.Method
+            && target!.Is(Library) && string.Equals(target.Owner, Module, StringComparison.OrdinalIgnoreCase) && target.Kind is MemberKind.Method
             && Procedures.Contains(target.Member)
             ? target.Member
             : null;
