@@ -16,6 +16,7 @@ using RDCore.SDK.Runtime.Abstract.Execution;
 using RDCore.SDK.Runtime.Libraries;
 using RDCore.SDK.Runtime.Shared;
 using RDCore.UnitTesting.Runtime;
+using System.Diagnostics.CodeAnalysis;
 
 namespace RDCore.UnitTesting.Tests.Runtime;
 
@@ -85,6 +86,15 @@ public sealed class AssertCallProviderTests
         public RuntimeSemanticsEvaluationResult LetCoerce(VBTypedValue value, VBType type) => throw new NotSupportedException();
 
         public void Report(string kind, string? message, SourceLocation callSite) => Reports.Add((kind, message, callSite));
+
+        // Assert holds no object of its own, and raises no error: a failed check is a report.
+        public VBObjectValue Wrap(object handle, string className, Action<object>? released = null) => throw new NotSupportedException();
+
+        public bool TryUnwrap<T>(IRuntimeValue value, [NotNullWhen(true)] out T? handle) where T : class => throw new NotSupportedException();
+
+        public VBTypedValue Hold(object handle, VBTypedValue value) => throw new NotSupportedException();
+
+        public RuntimeSemanticsEvaluationResult Error(int number, SourceLocation location, string verbose) => throw new NotSupportedException();
 
         private static RuntimeSemanticsEvaluationResult Answer(bool answer) => RuntimeSemanticsEvaluationResult.Success(new VBBooleanValue(answer));
 
