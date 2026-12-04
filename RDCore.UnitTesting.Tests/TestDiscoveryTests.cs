@@ -26,13 +26,14 @@ public sealed class TestDiscoveryTests
         Assert.IsNotNull(discovered);
         Assert.IsTrue(discovered.IsTestModule, "'@TestModule is the module's");
         var procedure = discovered.Procedures.Single();
-        CollectionAssert.AreEqual(new[] { TestAnnotations.TestMethod, TestAnnotations.IgnoreTest }, procedure.Annotations.Select(annotation => annotation.Name).ToArray());
+        CollectionAssert.AreEqual(new[] { TestAnnotations.TestMethod, TestAnnotations.IgnoreTest },
+            procedure.Annotations.Select(annotation => annotation.Name).ToArray());
         Assert.IsTrue(procedure.IsTest);
         Assert.IsNotNull(procedure.Annotation(TestAnnotations.IgnoreTest), "an ignored test is discovered, as ignored");
     }
 
-    // Rubberduck's test module header, '@TestModule then '@Folder("Tests"), and the reverse: '@Folder is no test annotation, and the catalogue does not
-    // declare it, yet the module annotation is the module's whichever comes first, and the method is discovered.
+    // Rubberduck's test module header, '@TestModule then '@Folder("Tests"), and the reverse: '@Folder is not a test annotation, and the catalogue does
+    // not declare it, yet the module annotation is the module's whichever comes first, and the method is discovered.
     [TestMethod]
     public void TheTestModuleAnnotation_BesideAFolderAnnotation_IsTheModules_InEitherOrder_AndTheMethodIsDiscovered()
     {
