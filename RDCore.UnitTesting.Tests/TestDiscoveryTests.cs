@@ -30,4 +30,30 @@ public sealed class TestDiscoveryTests
         Assert.IsTrue(procedure.IsTest);
         Assert.IsNotNull(procedure.Annotation(TestAnnotations.IgnoreTest), "an ignored test is discovered, as ignored");
     }
+
+    // Rubberduck's test module header, '@TestModule then '@Folder("Tests"), and the reverse: '@Folder is no test annotation, and the catalogue does not
+    // declare it, yet the module annotation is the module's whichever comes first, and the method is discovered.
+    [TestMethod]
+    public void TheTestModuleAnnotation_BesideAFolderAnnotation_IsTheModules_InEitherOrder_AndTheMethodIsDiscovered()
+    {
+        foreach (var folderFirst in new[] { false, true })
+        {
+            var module = new TestModules();
+            if (folderFirst)
+            {
+                module.Annotate("Folder", TestModules.Text("Tests")).Annotate(TestAnnotations.TestModule);
+            }
+            else
+            {
+                module.Annotate(TestAnnotations.TestModule).Annotate("Folder", TestModules.Text("Tests"));
+            }
+
+            var discovered = TestDiscovery.Read(TestModules.File, "MathTests",
+                module.Blank().Annotate(TestAnnotations.TestMethod, TestModules.Text("Category")).Procedure("Adds").Parse);
+
+            Assert.IsNotNull(discovered, $"folder first: {folderFirst}");
+            Assert.IsTrue(discovered.IsTestModule, $"'@TestModule is the module's, folder first: {folderFirst}");
+            Assert.IsTrue(discovered.Procedures.Single().IsTest, $"folder first: {folderFirst}");
+        }
+    }
 }
