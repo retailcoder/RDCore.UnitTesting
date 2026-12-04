@@ -75,6 +75,16 @@ public sealed class ExpectedErrorAnalyzerTests
         }
     }
 
+    // a handler in the block of a structured statement handles the error as well as one in the procedure's own statements.
+    [TestMethod]
+    public void AHandlerInAnIfBlock_InATestThatExpectsAnError_IsReportedAtTheStatement()
+    {
+        var module = Module().Annotate(TestAnnotations.TestMethod).Annotate(TestAnnotations.ExpectedError, Number(13))
+            .Procedure("Divides", statements: InAnIfBlock(OnErrorResumeNext));
+
+        CollectionAssert.AreEqual(new[] { (Handled, 5) }, Findings(Analyzer, module));
+    }
+
     // On Error GoTo 0 and On Error GoTo -1 handle nothing; a test that expects no error may handle what it likes.
     [TestMethod]
     public void OnErrorGoToZeroOrMinusOne_OrAHandlerInATestThatExpectsNoError_IsNotReported()

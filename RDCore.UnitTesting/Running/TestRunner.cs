@@ -1,5 +1,7 @@
+using RDCore.SDK.Platform.Components;
 using RDCore.SDK.Platform.Protocol;
 using RDCore.UnitTesting.Protocol;
+using RDCore.UnitTesting.Runtime;
 using System.Collections.Immutable;
 
 namespace RDCore.UnitTesting.Running;
@@ -10,21 +12,25 @@ namespace RDCore.UnitTesting.Running;
 //  - an error ends only its test: the runner is the test's caller, records the outcome, runs the cleanup and goes on with the module's state as
 //    the test left it. A run that reset the session (an End statement) has the module initialized again before the next test;
 //  - a test whose module failed to initialize does not run, and fails naming the procedure that failed.
-// A cancel ends the whole run. Each result is given to onResult as its run ends, before the next test runs.
-internal sealed class TestRunner(ITestRunSessions sessions, Func<TestRunResult, CancellationToken, Task>? onResult = null)
+// A cancel ends the whole run. Each result is given to onResult, with its project and module, as its run ends, before the next test runs.
+internal sealed class TestRunner(ITestRunSessions sessions, Func<TestProject, ModulePlan, TestRunResult, CancellationToken, Task>? onResult = null)
 {
-    public async Task<ImmutableArray<ModuleResult>> RunAsync(Uri project, IEnumerable<ModulePlan> modules, CancellationToken token)
+    // each project's test modules, in order: rdc test and the protocol's run request both run their tests here.
+    public async Task<ImmutableArray<ModuleResult>> RunAsync(IEnumerable<TestProject> projects, CancellationToken token)
     {
         var results = ImmutableArray.CreateBuilder<ModuleResult>();
-        foreach (var module in modules)
+        foreach (var project in projects)
         {
-            results.Add(await RunAsync(project, module, token));
+            foreach (var module in project.Modules)
+            {
+                results.Add(await RunAsync(project, module, token));
+            }
         }
 
         return results.ToImmutable();
     }
 
-    public async Task<ModuleResult> RunAsync(Uri project, ModulePlan module, CancellationToken token)
+    private async Task<ModuleResult> RunAsync(TestProject project, ModulePlan module, CancellationToken token)
     {
         var results = ImmutableArray.CreateBuilder<TestRunResult>();
         async Task AddAsync(TestRunResult result)
@@ -32,11 +38,11 @@ internal sealed class TestRunner(ITestRunSessions sessions, Func<TestRunResult, 
             results.Add(result);
             if (onResult is not null)
             {
-                await onResult(result, token);
+                await onResult(project, module, result, token);
             }
         }
 
-        await using var session = await sessions.OpenAsync(project, token);
+        await using var session = await sessions.OpenAsync(project.Uri, token);
         var initialized = await InitializeAsync(session, module, token);
         foreach (var test in module.Tests)
         {
@@ -79,9 +85,9 @@ internal sealed class TestRunner(ITestRunSessions sessions, Func<TestRunResult, 
         foreach (var procedure in module.ModuleInitialize)
         {
             var execution = await session.ExecuteAsync(module.Name, procedure, [], token);
-            if (execution.Result.Outcome is not ExecutionOutcome.Completed)
+            if (execution.Outcome is not ExecutionOutcome.Completed)
             {
-                return new Initialization(SetupFailure.Of(procedure, execution.Result), execution.SessionReset);
+                return new Initialization(SetupFailure.Of(procedure, execution), execution.SessionReset);
             }
         }
 
@@ -98,9 +104,9 @@ internal sealed class TestRunner(ITestRunSessions sessions, Func<TestRunResult, 
         {
             var execution = await session.ExecuteAsync(module.Name, procedure, [], token);
             reset |= execution.SessionReset;
-            if (execution.Result.Outcome is not ExecutionOutcome.Completed)
+            if (execution.Outcome is not ExecutionOutcome.Completed)
             {
-                result = SetupFailure.Of(procedure, execution.Result).For(ResultOf(module, test, run, TestOutcome.Failed));
+                result = SetupFailure.Of(procedure, execution).For(ResultOf(module, test, run, TestOutcome.Failed));
                 break;
             }
         }
@@ -122,9 +128,9 @@ internal sealed class TestRunner(ITestRunSessions sessions, Func<TestRunResult, 
         {
             var execution = await session.ExecuteAsync(module.Name, procedure, [], token);
             reset |= execution.SessionReset;
-            if (execution.Result.Outcome is not ExecutionOutcome.Completed && result.Outcome is TestOutcome.Passed or TestOutcome.Inconclusive)
+            if (execution.Outcome is not ExecutionOutcome.Completed && result.Outcome is TestOutcome.Passed or TestOutcome.Inconclusive)
             {
-                result = SetupFailure.Of(procedure, execution.Result).For(result with { Outcome = TestOutcome.Failed });
+                result = SetupFailure.Of(procedure, execution).For(result with { Outcome = TestOutcome.Failed });
             }
         }
 
@@ -134,11 +140,11 @@ internal sealed class TestRunner(ITestRunSessions sessions, Func<TestRunResult, 
     // the outcome of a test's run, from what it raised and what its Asserts reported: a failed Assert fails it whatever else happened; an unhandled error
     // fails it, unless it is the error '@ExpectedError names; an expected error that was not raised fails it; an Inconclusive Assert, with no failed one,
     // makes it inconclusive.
-    private static TestRunResult OutcomeOf(TestRunResult result, ExpectedError? expected, TestExecution execution)
+    private static TestRunResult OutcomeOf(TestRunResult result, ExpectedError? expected, HostRunSessionExecuteResult run)
     {
-        var run = execution.Result;
+        var reports = run.ReportsOf(AssertReports.Library).ToArray();
         result = result with { DurationMilliseconds = run.DurationMilliseconds, Output = [.. run.Output] };
-        if (execution.Reports.FirstOrDefault(report => report.Kind == TestReportKinds.Failed) is { } failed)
+        if (reports.FirstOrDefault(report => report.Kind == AssertReports.Failed) is { } failed)
         {
             return result with
             {
@@ -167,13 +173,13 @@ internal sealed class TestRunner(ITestRunSessions sessions, Func<TestRunResult, 
                 };
             case ExecutionOutcome.Completed:
                 break;
-            case ExecutionOutcome.Halted when execution.SessionReset:
+            case ExecutionOutcome.Halted when run.SessionReset:
                 return ErrorOf(result, run, UnitTestingResources.Run_Ended);
             default:
                 return ErrorOf(result, run, string.Format(UnitTestingResources.Culture, UnitTestingResources.Run_DidNotRun, run.Outcome, WhyNot(run)));
         }
 
-        return execution.Reports.FirstOrDefault(report => report.Kind == TestReportKinds.Inconclusive) is { } inconclusive
+        return reports.FirstOrDefault(report => report.Kind == AssertReports.Inconclusive) is { } inconclusive
             ? result with
             {
                 Outcome = TestOutcome.Inconclusive, Line = inconclusive.Line, LineModule = inconclusive.ModuleName,

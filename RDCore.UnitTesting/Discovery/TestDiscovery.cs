@@ -1,3 +1,4 @@
+using RDCore.SDK.Extensibility.Annotations;
 using RDCore.SDK.Extensibility.Diagnostics;
 using RDCore.SDK.Model;
 using RDCore.SDK.Model.AST;
@@ -50,6 +51,9 @@ internal static class TestDiscovery
     private static readonly string[] MemberAnnotations =
         [.. DiscoveredProcedure.Roles, TestAnnotations.IgnoreTest, TestAnnotations.TestCase, TestAnnotations.ExpectedError];
 
+    // the annotations discovery reads are all this extension's: the catalogue that says what each annotates.
+    private static readonly AnnotationCatalogue Catalogue = new([new AnnotationSet { Declarations = [.. new TestAnnotationDeclarations().Declarations] }]);
+
     // each standard module of the document that has test annotations: the file's own module, the kind the platform says it is, and each block's, its
     // block's kind. A class module, a form's and a document module are never test modules, and the platform reports a test annotation written there: they
     // are not read here.
@@ -79,10 +83,10 @@ internal static class TestDiscovery
             return null;
         }
 
-        var testModule = parse.GetModuleAnnotations().FirstOrDefault(annotation => annotation.IsNamed(TestAnnotations.TestModule));
+        var testModule = parse.GetModuleAnnotations(Catalogue).FirstOrDefault(annotation => annotation.IsNamed(TestAnnotations.TestModule));
         var procedures = tree.Children.OfType<MemberDeclarationNode>()
             .Select(procedure => new DiscoveredProcedure(procedure,
-                [.. parse.GetAnnotations(procedure).Where(annotation => MemberAnnotations.Any(annotation.IsNamed))]))
+                [.. parse.GetAnnotations(procedure, Catalogue).Where(annotation => MemberAnnotations.Any(annotation.IsNamed))]))
             .Where(procedure => procedure.Annotations.Length > 0)
             .ToImmutableArray();
         return testModule is null && procedures.IsEmpty ? null : new DiscoveredModule(uri, name, parse, testModule, procedures);

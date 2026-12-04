@@ -1,5 +1,4 @@
 using RDCore.UnitTesting.Protocol;
-using RDCore.UnitTesting.Running;
 using System.Globalization;
 
 namespace RDCore.UnitTesting.Reporting;
@@ -17,12 +16,7 @@ internal sealed record class TestSummary(int Passed, int Failed, int Skipped)
     // the verb's arguments could not be run: the run did not start.
     public const int BadArguments = 2;
 
-    public static TestSummary Of(IEnumerable<ModuleResult> modules)
-    {
-        var tests = modules.SelectMany(module => module.Tests).ToArray();
-        return new TestSummary(tests.Count(test => test.Outcome is TestOutcome.Passed), tests.Count(test => test.Outcome is TestOutcome.Failed),
-            tests.Count(test => test.Outcome is TestOutcome.Ignored or TestOutcome.Inconclusive));
-    }
+    public static TestSummary Of(TestRunSummary run) => new(run.Passed, run.Failed, run.Ignored + run.Inconclusive);
 
     public int ExitCode => Failed > 0 ? TestsFailed : Success;
 

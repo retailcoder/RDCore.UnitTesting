@@ -1,6 +1,7 @@
 using MediatR;
 using OmniSharp.Extensions.JsonRpc;
 using OmniSharp.Extensions.LanguageServer.Protocol.Server;
+using RDCore.SDK.Extensibility;
 using RDCore.SDK.Model.Source;
 using RDCore.SDK.Platform;
 using RDCore.UnitTesting.Protocol;
@@ -34,7 +35,7 @@ internal sealed class LanguageServerResults(ILanguageServerFacade server) : ITes
 internal sealed class DiscoverTestsHandler(IPlatformRequests requests) : IJsonRpcRequestHandler<DiscoverTests, TestDiscoveryResult>
 {
     public async Task<TestDiscoveryResult> Handle(DiscoverTests request, CancellationToken cancellationToken)
-        => TestProtocolRecords.DiscoveryOf(await WorkspaceTests.ReadAsync(requests, cancellationToken));
+        => TestProtocolRecords.DiscoveryOf(await WorkspaceModules.ReadAsync(requests, WorkspaceTests.Of, cancellationToken));
 }
 
 // rdcore/test/run: runs the tests the request selects as rdc test runs them, each test module in run sessions of its project, sends each result as its run
@@ -43,21 +44,14 @@ internal sealed class RunTestsHandler(IPlatformRequests requests, ITestResultSin
 {
     public async Task<TestRunSummary> Handle(RunTests request, CancellationToken cancellationToken)
     {
-        var projects = WorkspaceTests.Select(await WorkspaceTests.ReadAsync(requests, cancellationToken), request.Tests);
+        var projects = WorkspaceTests.Select(await WorkspaceModules.ReadAsync(requests, WorkspaceTests.Of, cancellationToken), request.Tests);
         var summary = new TestRunSummary { RunId = request.RunId };
-        foreach (var project in projects)
+        var runner = new TestRunner(new PlatformTestSessions(requests), async (project, module, result, token) =>
         {
-            foreach (var module in project.Modules)
-            {
-                var runner = new TestRunner(new RunProcedureSessions(requests), async (result, token) =>
-                {
-                    summary = TestProtocolRecords.Count(summary, result.Outcome);
-                    await results.SendAsync(TestProtocolRecords.ResultOf(request.RunId, project, module, result), token);
-                });
-                await runner.RunAsync(project.Uri, module, cancellationToken);
-            }
-        }
-
+            summary = TestProtocolRecords.Count(summary, result.Outcome);
+            await results.SendAsync(TestProtocolRecords.ResultOf(request.RunId, project, module, result), token);
+        });
+        await runner.RunAsync(projects, cancellationToken);
         return summary;
     }
 }
