@@ -7,9 +7,7 @@ namespace RDCore.UnitTesting.Running;
 // a test module's run sessions, over the platform's RunProcedures service: each one a session of its project.
 internal sealed class PlatformTestSessions(IPlatformRequests requests) : ITestRunSessions
 {
-    private readonly RunProcedureSessions sessions = new(requests);
-
-    public async Task<ITestRunSession> OpenAsync(Uri project, CancellationToken token) => new Session(await sessions.OpenAsync(project, token));
+    public async Task<ITestRunSession> OpenAsync(Uri project, CancellationToken token) => new Session(await RunProcedures.OpenAsync(requests, project, token));
 
     private sealed class Session(RunProcedureSession session) : ITestRunSession
     {

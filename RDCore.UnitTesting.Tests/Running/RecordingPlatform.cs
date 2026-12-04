@@ -17,7 +17,7 @@ internal sealed class RecordingPlatform : IPlatformRequests
     public Func<RunExecuteParams, CancellationToken, HostRunSessionExecuteResult> Execute { get; set; }
         = (_, _) => new HostRunSessionExecuteResult { Outcome = ExecutionOutcome.Completed };
 
-    public Task<TResult> SendAsync<TParams, TResult>(TParams request, CancellationToken token) where TParams : IRequest<TResult>
+    public Task<TResult> SendRequestAsync<TParams, TResult>(TParams request, CancellationToken token) where TParams : IRequest<TResult>
     {
         token.ThrowIfCancellationRequested();
         Sent.Add(request!);
