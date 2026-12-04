@@ -1,5 +1,7 @@
+using RDCore.SDK.Platform.Components;
 using RDCore.SDK.Platform.Protocol;
 using RDCore.UnitTesting.Protocol;
+using RDCore.UnitTesting.Runtime;
 using System.Collections.Immutable;
 
 namespace RDCore.UnitTesting.Running;
@@ -79,9 +81,9 @@ internal sealed class TestRunner(ITestRunSessions sessions, Func<TestRunResult, 
         foreach (var procedure in module.ModuleInitialize)
         {
             var execution = await session.ExecuteAsync(module.Name, procedure, [], token);
-            if (execution.Result.Outcome is not ExecutionOutcome.Completed)
+            if (execution.Outcome is not ExecutionOutcome.Completed)
             {
-                return new Initialization(SetupFailure.Of(procedure, execution.Result), execution.SessionReset);
+                return new Initialization(SetupFailure.Of(procedure, execution), execution.SessionReset);
             }
         }
 
@@ -98,9 +100,9 @@ internal sealed class TestRunner(ITestRunSessions sessions, Func<TestRunResult, 
         {
             var execution = await session.ExecuteAsync(module.Name, procedure, [], token);
             reset |= execution.SessionReset;
-            if (execution.Result.Outcome is not ExecutionOutcome.Completed)
+            if (execution.Outcome is not ExecutionOutcome.Completed)
             {
-                result = SetupFailure.Of(procedure, execution.Result).For(ResultOf(module, test, run, TestOutcome.Failed));
+                result = SetupFailure.Of(procedure, execution).For(ResultOf(module, test, run, TestOutcome.Failed));
                 break;
             }
         }
@@ -122,9 +124,9 @@ internal sealed class TestRunner(ITestRunSessions sessions, Func<TestRunResult, 
         {
             var execution = await session.ExecuteAsync(module.Name, procedure, [], token);
             reset |= execution.SessionReset;
-            if (execution.Result.Outcome is not ExecutionOutcome.Completed && result.Outcome is TestOutcome.Passed or TestOutcome.Inconclusive)
+            if (execution.Outcome is not ExecutionOutcome.Completed && result.Outcome is TestOutcome.Passed or TestOutcome.Inconclusive)
             {
-                result = SetupFailure.Of(procedure, execution.Result).For(result with { Outcome = TestOutcome.Failed });
+                result = SetupFailure.Of(procedure, execution).For(result with { Outcome = TestOutcome.Failed });
             }
         }
 
@@ -134,11 +136,11 @@ internal sealed class TestRunner(ITestRunSessions sessions, Func<TestRunResult, 
     // the outcome of a test's run, from what it raised and what its Asserts reported: a failed Assert fails it whatever else happened; an unhandled error
     // fails it, unless it is the error '@ExpectedError names; an expected error that was not raised fails it; an Inconclusive Assert, with no failed one,
     // makes it inconclusive.
-    private static TestRunResult OutcomeOf(TestRunResult result, ExpectedError? expected, TestExecution execution)
+    private static TestRunResult OutcomeOf(TestRunResult result, ExpectedError? expected, HostRunSessionExecuteResult run)
     {
-        var run = execution.Result;
+        var reports = run.ReportsOf(AssertReports.Library).ToArray();
         result = result with { DurationMilliseconds = run.DurationMilliseconds, Output = [.. run.Output] };
-        if (execution.Reports.FirstOrDefault(report => report.Kind == TestReportKinds.Failed) is { } failed)
+        if (reports.FirstOrDefault(report => report.Kind == AssertReports.Failed) is { } failed)
         {
             return result with
             {
@@ -167,13 +169,13 @@ internal sealed class TestRunner(ITestRunSessions sessions, Func<TestRunResult, 
                 };
             case ExecutionOutcome.Completed:
                 break;
-            case ExecutionOutcome.Halted when execution.SessionReset:
+            case ExecutionOutcome.Halted when run.SessionReset:
                 return ErrorOf(result, run, UnitTestingResources.Run_Ended);
             default:
                 return ErrorOf(result, run, string.Format(UnitTestingResources.Culture, UnitTestingResources.Run_DidNotRun, run.Outcome, WhyNot(run)));
         }
 
-        return execution.Reports.FirstOrDefault(report => report.Kind == TestReportKinds.Inconclusive) is { } inconclusive
+        return reports.FirstOrDefault(report => report.Kind == AssertReports.Inconclusive) is { } inconclusive
             ? result with
             {
                 Outcome = TestOutcome.Inconclusive, Line = inconclusive.Line, LineModule = inconclusive.ModuleName,
