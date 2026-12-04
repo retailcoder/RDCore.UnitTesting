@@ -9,9 +9,7 @@ internal sealed class PlatformTestSessions(IPlatformRequests requests) : ITestRu
     // the library whose reports are a test's outcome: RDTest's Assert. Another extension's library reports to that extension.
     private const string Library = "RDTest";
 
-    private readonly RunProcedureSessions sessions = new(requests);
-
-    public async Task<ITestRunSession> OpenAsync(Uri project, CancellationToken token) => new Session(await sessions.OpenAsync(project, token));
+    public async Task<ITestRunSession> OpenAsync(Uri project, CancellationToken token) => new Session(await RunProcedures.OpenAsync(requests, project, token));
 
     private sealed class Session(RunProcedureSession session) : ITestRunSession
     {
