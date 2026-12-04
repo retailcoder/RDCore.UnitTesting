@@ -216,6 +216,17 @@ public sealed class AssertCallProviderTests
         StringAssert.Contains(runtime.Reports.Single().Message, "(1, 2)", "the element's subscripts");
     }
 
+    // an array that was never dimensioned has no elements: two of them are equal, with nothing to compare.
+    [TestMethod]
+    public void SequenceEquals_OfTwoArraysNeverDimensioned_Passes_ComparingNoElement()
+    {
+        var (result, runtime) = Call("SequenceEquals", Array([]), Array([]));
+
+        Assert.IsTrue(result.IsSuccess, "the call returns");
+        Assert.IsEmpty(runtime.Reports);
+        Assert.IsEmpty(runtime.Compared);
+    }
+
     [TestMethod]
     public void SequenceEquals_OfValuesThatAreNotArrays_Fails_AsDoesNotSequenceEquals()
     {
