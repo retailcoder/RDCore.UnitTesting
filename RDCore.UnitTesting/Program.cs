@@ -21,7 +21,7 @@ using RDCore.UnitTesting.Runtime;
 
 // the RDTest library, described in Symbols/RDTest.json: a project that references it calls Assert, which the environment host runs through the provider of
 // RDCore.UnitTesting.Runtime.dll.
-[assembly: ProvidesLibrary<RDTestLibraryFactory>("RDTest")]
+[assembly: ProvidesLibrary<RDTestLibraryFactory>(AssertReports.Library)]
 
 // the runner opens run sessions of a project and runs its tests in them, through the language server.
 [assembly: UsesPlatformService<RunProcedures>]
