@@ -77,7 +77,7 @@ public sealed class ExtensionDeclarationTests
         var testCase = catalogue.Find(TestAnnotations.TestCase)!;
         Assert.IsTrue(testCase.Repeats);
         Assert.AreEqual((AnnotationArgumentKind.Literal, true), (testCase.Parameters.Single().Takes, testCase.Parameters.Single().Repeats));
-        Assert.IsNull(testCase.MaxArguments);
+        Assert.AreEqual((0, null), (testCase.MinArguments, testCase.MaxArguments));
         var category = catalogue.Find(TestAnnotations.TestMethod)!.Parameters.Single();
         Assert.AreEqual((AnnotationArgumentKind.Text, true), (category.Takes, category.IsOptional));
         var error = catalogue.Find(TestAnnotations.ExpectedError)!;
@@ -87,6 +87,22 @@ public sealed class ExtensionDeclarationTests
         {
             Assert.AreEqual(0, catalogue.Find(name)!.Parameters.Length, name);
         }
+    }
+
+    // a run calls a test and its module's setup and cleanup: the platform reports none of them as never used, a finding whose fix deletes the procedure.
+    // The other annotations give a procedure no part in a run: '@TestCase is read only where '@TestMethod makes a test.
+    [TestMethod]
+    public void TheAnnotationsOfTheProceduresARunCalls_AreEntryPoints_AndNoOtherIs()
+    {
+        var declarations = ExtensionAnnotationsAttribute.Read(Extension)!.Declarations;
+
+        CollectionAssert.AreEquivalent(
+            new[]
+            {
+                TestAnnotations.TestMethod, TestAnnotations.ModuleInitialize, TestAnnotations.ModuleCleanup, TestAnnotations.TestInitialize,
+                TestAnnotations.TestCleanup,
+            },
+            declarations.Where(annotation => annotation.IsEntryPoint).Select(annotation => annotation.Name).ToArray());
     }
 
     // every annotation and every parameter has a description in each language of the platform, and no description names a key the annotations do not
